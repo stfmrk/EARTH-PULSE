@@ -1,0 +1,18 @@
+# local settings and secrets
+config.toml
+.env
+
+# runtime data
+data/kriza.db
+data/kriza.db-*
+data/imagery/
+
+# Python
+.venv/
+__pycache__/
+*.pyc
+
+# OS / editors
+.DS_Store
+.idea/
+.vscode/

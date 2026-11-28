@@ -1,0 +1,608 @@
+<!DOCTYPE html>
+<html lang="bg">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>КРИЗА – прогнозиране и анализ на жизнената среда</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="/static/vendor/leaflet.css">
+<script src="/static/vendor/leaflet.js"></script>
+<style>
+/* Tokens: colours are named by role and adapt to the system appearance (no in-app appearance switch). */
+:root{
+ --bg:#F5F5F7;--surface:#FFFFFF;--fill:rgba(120,120,128,.12);--fill2:rgba(120,120,128,.2);--sep:rgba(60,60,67,.16);
+ --label:#1D1D1F;--label2:#636366;--accent:#0066CC;--accent-fill:#0071E3;--on-accent:#FFFFFF;--destructive:#D70015;
+ --l0:#248A3D;--l1:#FFCC00;--l1s:#7A5C00;--l2:#FF9500;--l2s:#8A4B00;--l3:#D70015;
+ --t1:rgba(255,204,0,.30);--t2:rgba(255,149,0,.30);--t3:rgba(215,0,21,.16);
+ --sat:#8944AB;--sat-bg:rgba(137,68,171,.12);--ex-bg:#FFF4D6;--ex-fg:#8A4B00;--glass:rgba(255,255,255,.72);--shadow:0 6px 24px rgba(0,0,0,.12);
+ --font:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+ --mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace}
+@media (prefers-color-scheme:dark){:root{
+ --bg:#161617;--surface:#1D1D1F;--fill:rgba(120,120,128,.24);--fill2:rgba(120,120,128,.36);--sep:rgba(84,84,88,.6);
+ --label:#F5F5F7;--label2:#A1A1A6;--accent:#2997FF;--destructive:#FF6961;
+ --l0:#30D158;--l1:#FFD60A;--l1s:#FFD60A;--l2:#FF9F0A;--l2s:#FF9F0A;--l3:#FF453A;
+ --t1:rgba(255,214,10,.22);--t2:rgba(255,159,10,.26);--t3:rgba(255,69,58,.30);
+ --sat:#DA8FFF;--sat-bg:rgba(191,90,242,.24);--ex-bg:#3A2F00;--ex-fg:#FFD60A;--glass:rgba(29,29,31,.72);--shadow:0 6px 24px rgba(0,0,0,.5)}}
+@media (prefers-contrast:more){:root{--sep:currentColor;--label2:var(--label)}}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--label);font:13px/1.4 var(--font);display:flex;flex-direction:column;-webkit-font-smoothing:antialiased}
+.num{font-variant-numeric:tabular-nums}
+.sec{color:var(--label2)}.cap{font-size:11px;color:var(--label2)}
+h1{font-size:15px;font-weight:600;margin:0;letter-spacing:.01em}
+h2{font-size:12px;font-weight:600;color:var(--label2);margin:0 0 6px 4px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+h3{font-size:13px;font-weight:600;margin:0}
+p{margin:0 0 8px}
+:focus-visible{outline:3px solid color-mix(in srgb,var(--accent) 60%,transparent);outline-offset:1px;border-radius:7px}
+
+/* Controls: 28 px high (desktop default); style, not size, marks the preferred action */
+button,select,input,textarea{font:inherit;color:var(--label)}
+.btn{min-height:28px;padding:4px 12px;border:0;border-radius:7px;background:var(--fill);font-weight:500;cursor:pointer;white-space:nowrap}
+.btn:hover{background:var(--fill2)}
+.btn.pri{background:var(--accent-fill);color:var(--on-accent);font-weight:600}.btn.pri:hover{filter:brightness(1.08)}
+.btn.des{color:var(--destructive)}
+.btn[data-armed]{background:var(--label);color:var(--surface)}
+.btn.icon{width:28px;padding:0;display:inline-grid;place-items:center}
+select,input,textarea{min-height:28px;padding:4px 8px;border:1px solid var(--sep);border-radius:7px;background:var(--surface)}
+textarea{width:100%;min-height:72px;resize:vertical}
+.seg{display:inline-flex;background:var(--fill);border-radius:8px;padding:2px}
+.seg button{min-height:24px;min-width:40px;border:0;background:none;border-radius:6px;font-weight:500;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--surface);box-shadow:0 1px 3px rgba(0,0,0,.18);font-weight:600}
+svg.i{width:16px;height:16px;flex:none;stroke:currentColor;fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+
+header{display:flex;align-items:center;gap:12px;padding:8px 14px;background:var(--surface);border-bottom:1px solid var(--sep);flex-wrap:wrap}
+header .sp{flex:1}
+#exercise{display:none;background:var(--ex-bg);color:var(--ex-fg);padding:3px 10px;border-radius:7px;font-weight:600}
+main{flex:1;display:grid;grid-template-columns:208px 400px minmax(0,1fr);min-height:0}
+main.insp{grid-template-columns:208px 400px minmax(0,1fr) 372px}
+nav{background:var(--bg);border-right:1px solid var(--sep);padding:10px 8px;overflow:auto}
+nav button{display:flex;align-items:center;gap:8px;width:100%;min-height:30px;padding:4px 8px;border:0;border-radius:7px;background:none;text-align:left;cursor:pointer}
+nav button:hover{background:var(--fill)}
+nav button[aria-current=page]{background:var(--fill2);font-weight:600}
+nav .n{margin-left:auto;font-size:12px;color:var(--label2)}
+#content,#insp{overflow:auto;padding:14px 12px;border-right:1px solid var(--sep);background:var(--bg)}
+#insp{display:none;border-right:0;border-left:1px solid var(--sep)}
+main.insp #insp{display:block}
+.pane{display:none}.pane.on{display:block}
+#mapwrap{position:relative;min-height:0}
+#map{height:100%;background:var(--bg)}
+
+/* Grouped lists */
+.group{background:var(--surface);border-radius:10px;margin-bottom:16px;overflow:hidden}
+.group>.row,.group>.cell{display:block;width:100%;padding:9px 12px;border:0;border-top:1px solid var(--sep);background:none;text-align:left}
+.group>:first-child{border-top:0}
+button.row{cursor:pointer}button.row:hover{background:var(--fill)}
+.rowh{display:flex;align-items:center;gap:8px}
+.rowh .t{flex:1;min-width:0;font-weight:500}
+.empty{padding:14px 12px;color:var(--label2)}
+.tag{display:inline-block;font-size:11px;font-weight:600;padding:1px 7px;border-radius:5px;background:var(--fill);color:var(--label2);margin-left:4px;vertical-align:1px}
+.tag.ex{background:var(--ex-bg);color:var(--ex-fg)}
+/* Satellite provenance: purple is used for satellite observations and nothing else */
+.src{display:inline-flex;align-items:center;gap:3px;font-size:11px;font-weight:600;padding:1px 6px;border-radius:5px;background:var(--fill);color:var(--label2);white-space:nowrap;vertical-align:1px}
+.src.sat{background:var(--sat-bg);color:var(--sat)}
+.src svg.i{width:12px;height:12px}
+.satcard{border-left:3px solid var(--sat)}
+/* Before/after image comparison */
+.cmp{position:relative;aspect-ratio:1/1;background:var(--fill);border-radius:8px;overflow:hidden;margin-top:8px;user-select:none}
+.cmp img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.cmp .line{position:absolute;top:0;bottom:0;width:2px;background:#fff;box-shadow:0 0 0 1px rgba(0,0,0,.4);pointer-events:none}
+.cmp .lab{position:absolute;top:8px;padding:2px 8px;border-radius:6px;background:rgba(0,0,0,.62);color:#fff;font-size:11px;font-weight:600}
+.cmp input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:ew-resize;margin:0}
+.vm{background:none;border:0}
+.meter{height:6px;background:var(--fill);border-radius:3px;overflow:hidden;margin:4px 0 8px}
+.meter i{display:block;height:100%;border-radius:3px}
+.thumbs{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.thumbs.small{grid-template-columns:repeat(3,1fr);gap:8px;margin:-8px 0 16px}
+.thumb{display:block;border:0;padding:0;background:var(--surface);border-radius:10px;overflow:hidden;text-align:left;cursor:pointer;color:var(--label)}
+.thumb img{display:block;width:100%;aspect-ratio:1/1;object-fit:cover}
+.thumb span{display:block;padding:4px 8px 0;font-size:12px;font-weight:600}
+.thumb span.cap{padding:0 8px 6px;font-weight:400}
+.spark{display:grid;grid-template-columns:96px 1fr auto;gap:8px;align-items:center;margin-top:6px}
+.spark svg{width:100%;height:30px}
+.leaflet-control-layers{background:var(--surface);color:var(--label);border:0!important;border-radius:10px!important;box-shadow:var(--shadow)}
+.leaflet-control-layers-expanded{padding:8px 12px}
+.leaflet-control-layers label{display:block;margin:3px 0}
+.actions{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:8px}
+.note{display:flex;gap:6px;align-items:flex-start;margin-top:6px;font-weight:500}
+.txt{white-space:pre-wrap}
+table{width:100%;border-collapse:collapse}
+td,th{padding:5px 6px;text-align:left;border-top:1px solid var(--sep);vertical-align:top}
+tr:first-child>*{border-top:0}
+th{font-size:12px;font-weight:500;color:var(--label2)}
+td.r,th.r{text-align:right;font-variant-numeric:tabular-nums}
+.bar{height:6px;background:var(--fill);border-radius:3px;overflow:hidden;margin:8px 0 2px}
+.bar i{display:block;height:100%;background:var(--accent-fill);border-radius:3px}
+.log{font:11px/1.55 var(--mono);color:var(--label2)}
+.log b{color:var(--label);font-weight:600}
+
+/* Signature: the horizon strip. Risk now, within 24 h, within 72 h: lead time at a glance. */
+.hz{display:inline-flex;gap:2px;flex:none}
+.hz b{min-width:30px;padding:2px 0;text-align:center;font-size:12px;font-weight:600;font-variant-numeric:tabular-nums;border-radius:4px;background:var(--fill)}
+.hz b.v1{background:var(--t1)}.hz b.v2{background:var(--t2)}.hz b.v3{background:var(--t3);box-shadow:inset 0 0 0 1.5px var(--l3)}
+.hz.big{display:flex;gap:6px;margin:10px 0}
+.hz.big b{min-width:0;flex:1;padding:8px 0 6px;font-size:22px;border-radius:8px}
+.hz.big b small{display:block;font-size:11px;font-weight:500;color:var(--label2)}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr)}
+.kpis div{padding:10px 8px;border-left:1px solid var(--sep);text-align:center}.kpis div:first-child{border-left:0}
+.kpis b{display:block;font-size:22px;font-weight:600;font-variant-numeric:tabular-nums}
+.kpis span{display:inline-flex;align-items:center;gap:4px;font-size:12px;color:var(--label2)}
+.hgrid{display:grid;grid-template-columns:1fr repeat(3,40px);gap:3px 6px;align-items:center}
+.hgrid b{text-align:center;font-weight:500;font-variant-numeric:tabular-nums;border-radius:4px;padding:1px 0}
+
+/* The floating layer over the map is the only place a translucent material is used */
+.glass{position:absolute;z-index:500;background:var(--glass);-webkit-backdrop-filter:blur(18px) saturate(1.6);backdrop-filter:blur(18px) saturate(1.6);border-radius:12px;box-shadow:var(--shadow);padding:10px 12px}
+#legend{left:12px;bottom:12px;font-size:12px}
+#legend div{display:flex;align-items:center;gap:7px;margin-top:4px}
+@media (prefers-reduced-transparency:reduce){.glass{background:var(--surface);-webkit-backdrop-filter:none;backdrop-filter:none}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+.leaflet-container{font:inherit;background:var(--bg)}
+.leaflet-tooltip{background:var(--surface);color:var(--label);border:0;border-radius:8px;box-shadow:var(--shadow);padding:6px 9px}
+.leaflet-tooltip:before{display:none}
+.leaflet-bar a{background:var(--surface);color:var(--label);border-color:var(--sep)}
+.osm{filter:saturate(.45) contrast(.95)}
+@media (prefers-color-scheme:dark){.osm{filter:invert(1) hue-rotate(180deg) saturate(.35) brightness(.85)}}
+.mk{background:none;border:0}
+@media (max-width:1180px){html,body{height:auto}main,main.insp{display:block}#mapwrap{height:58vh}#content,#insp{overflow:visible}
+ nav{display:flex;gap:4px;overflow:auto;border-right:0;border-bottom:1px solid var(--sep)}nav button{width:auto;white-space:nowrap}nav .n{margin-left:4px}
+ #content,#insp{border:0}}
+</style>
+</head>
+<body>
+<header>
+  <h1>КРИЗА</h1>
+  <span id="exercise" role="status"></span>
+  <span class="sec num" id="status"></span>
+  <span class="sp"></span>
+  <button class="btn" id="b-cycle"></button>
+  <span class="seg" role="group" aria-label="Language"><button id="b-bg" onclick="setLang('bg')">BG</button><button id="b-en" onclick="setLang('en')">EN</button></span>
+</header>
+<main id="main">
+  <nav id="nav" aria-label="Sections"></nav>
+  <div id="content">
+    <div class="pane" id="pane-overview">
+      <h2 id="t-levels"></h2><div class="group"><div class="kpis" id="kpis"></div></div>
+      <h2><span id="t-satpic"></span><button class="btn" onclick="setTab('sat')" id="b-satopen"></button></h2><div class="group satcard" id="satpic"></div><div class="thumbs small" id="ovgallery"></div>
+      <div id="s-crises"><h2 id="t-decisions"></h2><div id="crises"></div></div>
+      <h2><span id="t-sitrep"></span><button class="btn" onclick="aiSitrep()" id="b-sitrep"></button></h2>
+      <div class="group"><div class="cell txt" id="sitrep"></div></div>
+      <h2 id="t-top"></h2><div class="group" id="top"></div>
+    </div>
+    <div class="pane" id="pane-sat">
+      <p class="sec" id="t-sat-help" style="margin:0 4px 12px"></p>
+      <h2 id="t-gal"></h2><div class="group"><div class="cell"><div class="thumbs" id="gallery"></div></div></div>
+      <h2 id="t-satdet"></h2><div class="group" id="satdet"></div>
+      <h2 id="t-satprod"></h2><div class="group"><div class="cell" id="satprod"></div></div>
+      <h2 id="t-quota"></h2><div class="group"><div class="cell" id="quota"></div></div>
+      <h2 id="t-hot"></h2><div class="group" id="hot"></div>
+      <h2 id="t-scenes"></h2><div class="group"><div class="cell" id="scenes"></div></div>
+    </div>
+    <div class="pane" id="pane-flags"><h2 id="t-alerts"></h2><div class="group" id="alerts"></div></div>
+    <div class="pane" id="pane-evac"><div id="plans"></div></div>
+    <div class="pane" id="pane-cont"><h2 id="t-sectors"></h2><div class="group"><div class="cell" id="sectors"></div></div><h2 id="t-impacted"></h2><div class="group" id="impacted"></div></div>
+    <div class="pane" id="pane-ground"><h2 id="t-ground"></h2><p class="sec" id="t-ground-help" style="margin-left:4px"></p><div class="group" id="ground"></div></div>
+    <div class="pane" id="pane-agents"><h2 id="t-agents"></h2><div class="group" id="agents"></div><h2 id="t-feeds"></h2><div class="group"><div class="cell" id="feeds"></div></div><h2 id="t-bus"></h2><div class="group"><div class="cell log" id="bus"></div></div></div>
+    <div class="pane" id="pane-ex"><h2 id="t-scen"></h2><p class="sec" id="t-scen-help" style="margin-left:4px"></p><div class="group" id="scen"></div><div class="group" id="scen-active"></div><button class="btn des" id="b-clear" onclick="arm(this,()=>api('DELETE','/api/scenario'))"></button></div>
+    <div class="pane" id="pane-ask"><h2 id="t-ask"></h2><div class="group"><div class="cell"><label class="cap" for="q" id="l-q"></label><textarea id="q"></textarea><div class="actions"><button class="btn pri" onclick="ask()" id="b-ask"></button></div></div><div class="cell txt" id="answer" aria-live="polite"></div></div></div>
+  </div>
+  <div id="mapwrap"><div id="map"></div><div class="glass" id="legend"></div></div>
+  <aside id="insp" aria-label="Site"></aside>
+</main>
+<script>
+const UI={
+ levels:{bg:'Обекти по ниво на риск, вкл. прогноза до 72 ч',en:'Sites by Risk Level, Including 72 h Forecast'},
+ sitrep:{bg:'Оперативна сводка',en:'Situation Report'},aiSitrep:{bg:'AI сводка',en:'AI Report'},top:{bg:'Най-висок риск',en:'Highest Risk'},
+ decisions:{bg:'Решения на оператора',en:'Operator Decisions'},alertsT:{bg:'Активни флагове',en:'Open Flags'},
+ cycle:{bg:'Нов цикъл',en:'Run Cycle'},overview:{bg:'Обзор',en:'Overview'},flags:{bg:'Флагове',en:'Flags'},evac:{bg:'Евакуация',en:'Evacuation'},cont:{bg:'Услуги',en:'Continuity'},
+ ground:{bg:'Наземни данни',en:'Ground Data'},agents:{bg:'Агенти',en:'Agents'},ex:{bg:'Учение',en:'Exercise'},ask:{bg:'Въпрос',en:'Ask'},
+ sectors:{bg:'Състояние по сектори',en:'Sector Status'},impacted:{bg:'Засегнати обекти по приоритет на възстановяване',en:'Impacted Sites by Restoration Priority'},
+ agentsT:{bg:'Локални агенти',en:'Local Agents'},feeds:{bg:'Източници на данни',en:'Data Feeds'},bus:{bg:'Съобщения между агентите',en:'Agent Messages'},
+ scen:{bg:'Учебни сценарии',en:'Exercise Scenarios'},
+ scenHelp:{bg:'Сценарият наслагва изкуствена опасност върху реалните данни. Етапи: прогноза (72 ч), предстои (24 ч), настъпва.',en:'A scenario overlays an artificial hazard on live data. Stages: forecast (72 h), imminent (24 h), occurring.'},
+ clear:{bg:'Премахни всички сценарии',en:'Remove All Scenarios'},askT:{bg:'Въпрос към координатора',en:'Ask the Coordinator'},askL:{bg:'Отговаря локалният LLM по текущата картина',en:'Answered by the local LLM from the current picture'},
+ send:{bg:'Изпрати въпроса',en:'Send Question'},noAlerts:{bg:'Няма активни флагове.',en:'No open flags.'},none:{bg:'Няма.',en:'None.'},
+ noPlans:{bg:'Няма планове за евакуация. План се изготвя, когато обявите криза.',en:'No evacuation plans. A plan is drafted when you declare a crisis.'},
+ declare:{bg:'Обяви криза',en:'Declare Crisis'},dismiss:{bg:'Отхвърли',en:'Dismiss'},close:{bg:'Закрий кризата',en:'Close Crisis'},confirm:{bg:'Потвърди',en:'Confirm'},
+ approve:{bg:'Одобри и започни',en:'Approve and Start'},pause:{bg:'Пауза',en:'Pause'},resume:{bg:'Продължи',en:'Resume'},cancel:{bg:'Отмени плана',en:'Cancel Plan'},
+ complete:{bg:'Отбележи като завършена',en:'Mark Complete'},ret:{bg:'Разреши завръщане',en:'Authorise Return'},closePlan:{bg:'Закрий плана',en:'Close Plan'},
+ expand:{bg:'Разшири зоната до',en:'Expand zone to'},expandB:{bg:'Разшири',en:'Expand'},brief:{bg:'AI брифинг',en:'AI Briefing'},show:{bg:'Покажи на картата',en:'Show on Map'},
+ people:{bg:'души',en:'people'},shortfall:{bg:'Недостиг на места за настаняване',en:'Shelter capacity shortfall'},
+ settlement:{bg:'Населено място',en:'Settlement'},to:{bg:'Към',en:'To'},wave:{bg:'Вълна',en:'Wave'},evacd:{bg:'Евакуирани',en:'Evacuated'},
+ radius:{bg:'радиус',en:'radius'},eta:{bg:'оставащо време',en:'time remaining'},h:{bg:'ч',en:'h'},km:{bg:'км',en:'km'},
+ plume:{bg:'облак по посока',en:'plume heading'},suggest:{bg:'Червената зона излиза извън плана. Препоръчан радиус',en:'The red zone exceeds the plan. Suggested radius'},
+ shelterMode:{bg:'Без евакуация. Указания за защита на място.',en:'No evacuation. Shelter-in-place guidance.'},
+ now:{bg:'сега',en:'now'},backup:{bg:'Резерв',en:'Backup'},deps:{bg:'Зависими обекти',en:'Dependants'},
+ explain:{bg:'AI обяснение',en:'AI Explanation'},inject:{bg:'Започни учение тук',en:'Start Exercise Here'},manual:{bg:'Обяви криза тук',en:'Declare Crisis Here'},
+ sat:{bg:'Сателитни продукти (Sentinel)',en:'Satellite Products (Sentinel)'},water:{bg:'Водна площ (NDWI)',en:'Water extent (NDWI)'},
+ hist:{bg:'История на риска',en:'Risk History'},missing:{bg:'Липсващи данни',en:'Missing inputs'},approx:{bg:'приблизителни координати',en:'approximate coordinates'},
+ unver:{bg:'местоположението не е потвърдено',en:'location not verified'},cascade:{bg:'Каскаден ефект от',en:'Cascade from'},hazards:{bg:'Опасности',en:'Hazards'},simulate:{bg:'Симулация',en:'Simulation'},
+ exercise:{bg:'Учение / симулация',en:'Exercise / Simulation'},thinking:{bg:'Агентът мисли…',en:'The agent is thinking…'},
+ rule:{bg:'(автоматичен текст, локалният LLM не е достъпен)',en:'(rule-based text, the local LLM is unavailable)'},
+ groundHelp:{bg:'Сензори, институции и граждани подават показания през POST /api/ground или от панела на обект. Показание над прага повишава опасността „сега“.',en:'Sensors, institutions and citizens send readings to POST /api/ground or from a site panel. A reading above threshold raises the "now" hazard.'},
+ addReading:{bg:'Добави показание',en:'Add Reading'},value:{bg:'стойност',en:'value'},nearby:{bg:'Наземни показания до 30 км',en:'Ground Readings Within 30 km'},remove:{bg:'Премахни',en:'Remove'},
+ whatif:{bg:'Оцени възможните жертви',en:'Estimate Casualties'},cas:{bg:'Възможни жертви (оценка)',en:'Possible Casualties (Estimate)'},
+ casNote:{bg:'Моделна оценка за планиране, не прогноза.',en:'A model estimate for planning, not a forecast.'},
+ sc:{no_action:{bg:'Без действия',en:'No action'},current:{bg:'Текущо състояние',en:'Current state'},full_plan:{bg:'Изпълнен план',en:'Plan completed'}},
+ fatal:{bg:'Загинали',en:'Fatalities'},injured:{bg:'Ранени',en:'Injured'},present:{bg:'Останали в зоната',en:'Still in zone'},
+ saved:{bg:'Спасени при изпълнен план',en:'Lives saved if the plan completes'},notMit:{bg:'Основният трус не се влияе от евакуация. Тя намалява риска от вторични трусове.',en:'Evacuation does not reduce the main shock. It lowers aftershock risk.'},
+ lead:{bg:'време за предупреждение',en:'warning time'},unsupported:{bg:'За тази опасност няма модел за жертви.',en:'There is no casualty model for this hazard.'},
+ blocked:{bg:'Маршрути през затворен път',en:'Routes crossing a road closure'},replan:{bg:'Преизчисли плана',en:'Re-plan'},prio:{bg:'приоритетни (65+)',en:'priority (65+)'},
+ assumption:{bg:'допускане',en:'assumption'},published:{bg:'публикуван модел',en:'published model'},exposure:{bg:'експозиция',en:'exposure'},
+ lgForecast:{bg:'само в прогнозата',en:'forecast only'},lgGround:{bg:'наземно показание',en:'ground reading'},lgStrip:{bg:'сега · 24 ч · 72 ч',en:'now · 24 h · 72 h'},closeP:{bg:'Затвори панела',en:'Close Panel'},
+ st:{ok:{bg:'нормално',en:'normal'},watch:{bg:'наблюдение',en:'watch'},degraded:{bg:'затруднено',en:'degraded'},critical:{bg:'критично',en:'critical'}},
+ ps:{proposed:{bg:'чака одобрение',en:'awaiting approval'},active:{bg:'в ход',en:'in progress'},paused:{bg:'на пауза',en:'paused'},completed:{bg:'завършена',en:'completed'},returning:{bg:'завръщане',en:'returning'},cancelled:{bg:'отменена',en:'cancelled'}},
+ sat:{bg:'Сателитни данни',en:'Satellite'},satpic:{bg:'Сателитна картина (Copernicus)',en:'Satellite Picture (Copernicus)'},satOpen:{bg:'Отвори',en:'Open'},
+ satHelp:{bg:'Сателитите наблюдават настоящето: потвърждават, че опасността вече е настъпила, и показват къде. Прогнозите (ECMWF, GloFAS, CAMS) дават времето за подготовка.',en:'Satellites observe the present: they confirm that a hazard has started and show where. Forecasts (ECMWF, GloFAS, CAMS) give the lead time.'},
+ satdet:{bg:'Сателитни откривания',en:'Satellite Detections'},satprod:{bg:'Продукти Copernicus и сателитни продукти',en:'Copernicus and Satellite Products'},
+ hot:{bg:'Активни пожари (VIIRS/MODIS, 48 ч)',en:'Active Fires (VIIRS/MODIS, 48 h)'},scenes:{bg:'Последни заснемания (Sentinel-1/2)',en:'Latest Acquisitions (Sentinel-1/2)'},
+ noDet:{bg:'Няма сателитни сигнали над прага.',en:'No satellite signals above threshold.'},covered:{bg:'обекта с наблюдения',en:'sites observed'},
+ product:{bg:'Продукт',en:'Product'},measures:{bg:'Измерва',en:'Measures'},feeds:{bg:'Захранва',en:'Informs'},status:{bg:'Състояние',en:'Status'},
+ off:{bg:'не е настроен',en:'not set up'},failing:{bg:'грешка',en:'failing'},ok:{bg:'работи',en:'working'},
+ satEv:{bg:'Сателитни доказателства',en:'Satellite Evidence'},refresh:{bg:'Поискай нови сателитни данни',en:'Request Fresh Satellite Data'},
+ browser:{bg:'Отвори в Copernicus Browser',en:'Open in Copernicus Browser'},imagery:{bg:'Покажи сателитно изображение',en:'Show Satellite Imagery'},
+ water:{bg:'Водна площ',en:'Water extent'},burn:{bg:'Индекс на изгаряне (NBR)',en:'Burn index (NBR)'},so2:{bg:'SO2 колона',en:'SO2 column'},
+ ref:{bg:'референция',en:'baseline'},cloudy:{bg:'облачно – Sentinel-2 не вижда земята; Sentinel-1 (радар) вижда',en:'cloud-covered – Sentinel-2 cannot see the ground; Sentinel-1 radar can'},
+ hotNear:{bg:'огнища до 25 км',en:'hotspots within 25 km'},src:{bg:'Източник',en:'Source'},confirmedBy:{bg:'Потвърдено от',en:'Confirmed by'},
+ noSat:{bg:'Още няма сателитни продукти за този обект.',en:'No satellite products for this site yet.'},observed:{bg:'наблюдение',en:'observed'},
+ lgSat:{bg:'сателитно откриване',en:'satellite detection'},lgHot:{bg:'активен пожар (VIIRS/MODIS)',en:'active fire (VIIRS/MODIS)'},
+ baseMap:{bg:'Карта',en:'Map'},baseS2:{bg:'Sentinel-2 (без облаци, 2024)',en:'Sentinel-2 cloudless 2024'},layDet:{bg:'Сателитни откривания',en:'Satellite detections'},
+ layHot:{bg:'Активни пожари',en:'Active fires'},layFwi:{bg:'Пожарна опасност EFFIS (FWI)',en:'EFFIS fire danger (FWI)'},
+ d:{bg:'д',en:'d'},ago:{bg:'преди',en:'ago'},
+ imgT:{bg:'Сателитни снимки',en:'Satellite Images'},before:{bg:'Преди',en:'Before'},after:{bg:'След',en:'After'},
+ onMap:{bg:'Покажи на картата',en:'Show on Map'},offMap:{bg:'Скрий от картата',en:'Hide from Map'},full:{bg:'Пълен размер',en:'Full Size'},
+ reload:{bg:'Обнови снимките',en:'Refresh Images'},imgLoading:{bg:'Снимките се изтеглят от Copernicus…',en:'Fetching images from Copernicus…'},
+ imgNone:{bg:'Няма подходящо заснемане в периода (Sentinel-2: облачност до 40%). Опитайте радара Sentinel-1.',en:'No suitable acquisition in the period (Sentinel-2: up to 40% cloud). Try Sentinel-1 radar.'},
+ imgCmp:{bg:'Плъзнете по снимката, за да сравните преди и след',en:'Drag across the image to compare before and after'},
+ gal:{bg:'Снимки на сателитните откривания',en:'Images of Satellite Detections'},galNone:{bg:'Снимките се появяват тук, когато сателит открие опасност.',en:'Images appear here when a satellite detects a hazard.'},
+ cloud:{bg:'облачност',en:'cloud'},
+ veh:{bg:'Превозни средства (GNSS)',en:'Vehicles (GNSS)'},vehUn:{bg:'Неразпределени превозни средства',en:'Unassigned Vehicles'},
+ vst:{loading:{bg:'товари в',en:'loading at'},enroute:{bg:'пътува към',en:'en route to'},shelter:{bg:'в пункт',en:'at shelter'},free:{bg:'свободен',en:'free'}},
+ silent:{bg:'няма сигнал',en:'no signal'},stuck:{bg:'стои в опасната зона',en:'stopped in the danger zone'},onboard:{bg:'на борда',en:'on board'},
+ delivered:{bg:'превозени',en:'delivered'},tracked:{bg:'проследени',en:'tracked'},enrouteN:{bg:'в движение',en:'en route'},assign:{bg:'Към план',en:'Assign to'},
+ vehHelp:{bg:'Добавете превозно средство: телефон с Traccar Client (или OsmAnd), адрес на сървъра',en:'Add a vehicle: a phone with Traccar Client (or OsmAnd), server URL'},
+ vehNote:{bg:'Телефоните трябва да достигат този компютър: стартирайте с HOST=0.0.0.0 и задайте tracking.token.',en:'Phones must reach this computer: start with HOST=0.0.0.0 and set tracking.token.'},
+ noVeh:{bg:'Още няма превозни средства с GNSS.',en:'No GNSS vehicles yet.'},layVeh:{bg:'Превозни средства (GNSS)',en:'Vehicles (GNSS)'},lgVeh:{bg:'превозно средство (GNSS)',en:'vehicle (GNSS)'},
+ verified:{bg:'проверени координати',en:'verified coordinates'},reservoir:{bg:'Язовир',en:'Reservoir'},capacity:{bg:'Мощност',en:'Capacity'},via:{bg:'чрез',en:'via'},
+ quota:{bg:'Квота Copernicus този месец',en:'Copernicus Quota This Month'},req:{bg:'заявки',en:'requests'},pu:{bg:'процесорни единици',en:'processing units'},
+ quotaNote:{bg:'Брои KRIZA; таблото на Copernicus е меродавно. Рутинната работа спира при',en:'Counted by KRIZA; the Copernicus dashboard is authoritative. Routine work pauses at'},
+ projected:{bg:'прогноза за месеца',en:'projected for the month'},estimated:{bg:'оценка',en:'estimate'},measured:{bg:'по данни от Copernicus',en:'as reported by Copernicus'},
+ stage:{forecast:{bg:'Прогноза',en:'Forecast'},imminent:{bg:'Предстои',en:'Imminent'},occurring:{bg:'Настъпва',en:'Occurring'}}
+};
+const ICON={overview:'<rect x="2.5" y="2.5" width="4.5" height="4.5" rx="1"/><rect x="9" y="2.5" width="4.5" height="4.5" rx="1"/><rect x="2.5" y="9" width="4.5" height="4.5" rx="1"/><rect x="9" y="9" width="4.5" height="4.5" rx="1"/>',
+ flags:'<path d="M3.5 14V2.5M3.5 3h8l-2 3 2 3h-8"/>',evac:'<path d="M9.5 3h3.5v10H9.5M2.5 8h7M7 5.5 9.5 8 7 10.5"/>',cont:'<path d="M1.5 8h3l1.5-4 3 8 1.5-4h4"/>',
+ ground:'<circle cx="8" cy="8" r="1.5"/><path d="M4.8 11.2a4.5 4.5 0 0 1 0-6.4M11.2 4.8a4.5 4.5 0 0 1 0 6.4M2.7 13.3a7.5 7.5 0 0 1 0-10.6M13.3 2.7a7.5 7.5 0 0 1 0 10.6"/>',
+ agents:'<circle cx="8" cy="3.5" r="1.8"/><circle cx="3.5" cy="12" r="1.8"/><circle cx="12.5" cy="12" r="1.8"/><path d="M7.2 5.1 4.3 10.4M8.8 5.1l2.9 5.3M5.3 12h5.4"/>',
+ ex:'<circle cx="8" cy="8" r="5.5"/><circle cx="8" cy="8" r="2"/>',ask:'<path d="M2.5 3.5h11v7.5H7l-3 2.5V11H2.5z"/>',
+ sat:'<rect x="6" y="6" width="4" height="4" rx=".6" transform="rotate(45 8 8)"/><path d="M5.2 5.2 2.4 2.4M10.8 10.8l2.8 2.8M2 6.2l2.6-2.6M9.8 13.8l2.6-2.6"/><path d="M11.5 2.5a2 2 0 0 1 2 2"/>',
+ x:'<path d="M4 4l8 8M12 4l-8 8"/>',loc:'<circle cx="8" cy="8" r="4"/><path d="M8 1.5v3M8 11.5v3M1.5 8h3M11.5 8h3"/>',warn:'<path d="M8 2.5 14.5 13.5h-13z"/><path d="M8 7v3M8 11.8v.2"/>'};
+const ic=k=>`<svg class="i" viewBox="0 0 16 16" aria-hidden="true">${ICON[k]}</svg>`;
+const SECTIONS=['overview','sat','flags','evac','cont','ground','agents','ex','ask'];
+let lang=localStorage.getItem('kriza.lang')||'bg',META=null,S=null,tab='overview',busSeq=0,busLog=[],openId=null,ai={},armedUntil=0;
+const $=id=>document.getElementById(id),T=k=>UI[k][lang],tx=o=>o?o[lang]:'';
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=n=>Math.round(n).toLocaleString(lang==='bg'?'bg-BG':'en-GB');
+const tm=ts=>ts?new Date(ts*1000).toLocaleTimeString(lang==='bg'?'bg-BG':'en-GB',{hour:'2-digit',minute:'2-digit',second:'2-digit'}):'–';
+const lvOf=v=>v>=META.thresholds.red?3:v>=META.thresholds.orange?2:v>=META.thresholds.yellow?1:0;
+const siteOf=id=>META.sites.find(s=>s.id===id);
+async function api(m,u,b){const r=await fetch(u,{method:m,headers:{'Content-Type':'application/json'},body:b?JSON.stringify(b):undefined});
+ if(!r.ok){console.error(u,r.status);return null}const j=await r.json();setTimeout(poll,350);return j}
+/* Two-step confirmation in place of an alert for actions that are hard to take back */
+function arm(el,fn){if(el.dataset.armed){clearTimeout(el._t);armedUntil=0;fn();return}
+ el._l=el.textContent;el.dataset.armed=1;el.textContent=T('confirm')+': '+el._l;armedUntil=Date.now()+4000;
+ el._t=setTimeout(()=>{delete el.dataset.armed;el.textContent=el._l},4000)}
+/* Level glyph: shape and mark carry the level, colour only reinforces it */
+function glyph(lv,hollow,s=16){const f=hollow?'var(--surface)':`var(--l${lv})`,st=lv===1?'var(--l1s)':lv===2?'var(--l2s)':`var(--l${lv})`,d=hollow?' stroke-dasharray="2.2 1.6"':'';
+ const shape=lv===0?`<circle cx="10" cy="10" r="4" fill="${f}" stroke="${st}" stroke-width="1.5"${d}/>`
+  :lv===1?`<circle cx="10" cy="10" r="6.5" fill="${f}" stroke="${st}" stroke-width="1.6"${d}/>`
+  :lv===2?`<rect x="4.2" y="4.2" width="11.6" height="11.6" rx="1.5" transform="rotate(45 10 10)" fill="${f}" stroke="${st}" stroke-width="1.6"${d}/>`
+  :`<circle cx="10" cy="10" r="8.5" fill="${f}" stroke="${st}" stroke-width="1.8"${d}/><path d="M10 5.2v6.2M10 14.2v.3" stroke="${hollow?st:'#fff'}" stroke-width="2.2" stroke-linecap="round"/>`;
+ return `<svg width="${s}" height="${s}" viewBox="0 0 20 20" role="img" aria-label="${META?tx(META.labels.levels[lv]):lv}" style="flex:none">${shape}</svg>`}
+function strip(r,big){const a=lang==='bg'?`сега ${r.now}, до 24 ч ${r.h24}, до 72 ч ${r.h72}`:`now ${r.now}, within 24 h ${r.h24}, within 72 h ${r.h72}`;
+ return `<span class="hz${big?' big':''}" role="img" aria-label="${a}" title="${a}">`+[['now',T('now')],['h24','24 '+T('h')],['h72','72 '+T('h')]].map(([k,l])=>`<b class="v${lvOf(r[k])}">${Math.round(r[k])}${big?`<small>${l}</small>`:''}</b>`).join('')+'</span>'}
+
+function chip(src){if(!src||src==='derived')return '';const loc={scenario:{bg:'учение',en:'exercise'},ground:{bg:'наземни',en:'ground'}};
+ const lab=loc[src]?loc[src][lang]:(META.source_labels[src]||src),sat=META.sat_sources.includes(src);
+ return `<span class="src${sat?' sat':''}" title="${T('src')}: ${esc(lab)}">${sat?ic('sat'):''}${esc(lab)}</span>`}
+function ago(iso){const t=typeof iso==='number'?iso*1000:Date.parse(iso);if(!t)return '–';const h=(Date.now()-t)/3.6e6;
+ return h<1?Math.max(1,Math.round(h*60))+' min':h<48?Math.round(h)+' '+T('h'):Math.round(h/24)+' '+T('d')}
+function detText(d){const f=x=>(x*100).toFixed(0)+'%';
+ if(d.metric==='water')return `${T('water')} ${f(d.from)} → <b>${f(d.to)}</b>`;
+ if(d.metric==='dnbr')return `${T('burn')} ${d.from.toFixed(2)} → <b>${d.to.toFixed(2)}</b>`;
+ if(d.metric==='hotspots')return `<b>${d.from}</b> ${lang==='bg'?'огнища, най-близо':'hotspots, nearest'} ${d.to} ${T('km')}`;
+ return `SO2 ${d.from.toExponential(1)} → <b>${d.to.toExponential(1)}</b> mol/m²`}
+function spark(label,series,key,ref,fmtv){const xs=(series||[]).filter(p=>p[key]!=null);if(xs.length<2)return '';
+ const vs=xs.map(p=>p[key]),lo=Math.min(...vs,ref??Infinity),hi=Math.max(...vs,ref??-Infinity),sp=(hi-lo)||1,W=200,H=30;
+ const y=v=>(H-3-(v-lo)/sp*(H-6)).toFixed(1),pts=xs.map((p,i)=>`${(i/(xs.length-1)*W).toFixed(1)},${y(p[key])}`).join(' ');
+ return `<div class="spark"><span class="cap">${label}</span><svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img" aria-label="${label}">${ref!=null?`<line x1="0" x2="${W}" y1="${y(ref)}" y2="${y(ref)}" stroke="var(--label2)" stroke-dasharray="3 3" stroke-width="1"/>`:''}<polyline points="${pts}" fill="none" stroke="var(--sat)" stroke-width="2"/></svg><span class="num" style="font-weight:600">${fmtv(vs[vs.length-1])}</span></div>`}
+const PRODUCTS=[
+ {k:'sentinel1',n:'Sentinel-1 SAR',m:{bg:'водна площ, вижда през облаци',en:'water extent, sees through cloud'},h:'flood'},
+ {k:'sentinel2',n:'Sentinel-2 MSI',m:{bg:'водна площ (NDWI), изгорели площи (NBR)',en:'water extent (NDWI), burn scars (NBR)'},h:'flood,fire'},
+ {k:'sentinel5p',n:'Sentinel-5P TROPOMI',m:{bg:'SO2 над промишлени обекти',en:'SO2 over industrial sites'},h:'tech,air'},
+ {k:'firms',n:'VIIRS / MODIS (FIRMS)',m:{bg:'активни пожари',en:'active fires'},h:'fire'},
+ {k:'sentinel_catalogue',n:'CDSE catalogue',m:{bg:'кога и какво е заснето',en:'what was imaged, when'},h:''},
+ {k:'discharge',n:'GloFAS (Copernicus EMS)',m:{bg:'речен отток и прогноза 7 дни',en:'river discharge, 7-day forecast'},h:'flood'},
+ {k:'air',n:'CAMS (Copernicus Atmosphere)',m:{bg:'качество на въздуха и прогноза',en:'air quality and forecast'},h:'air'}];
+function vehIcon(v,s=22){const c=v.silent?'var(--label2)':'var(--accent-fill)',rot=v.heading!=null?v.heading:0;
+ return `<svg width="${s}" height="${s}" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="2" width="20" height="20" rx="6" fill="${c}" stroke="${(v.alerts||[]).length?'var(--l3)':'#fff'}" stroke-width="${(v.alerts||[]).length?3:1.5}" ${v.sim?'stroke-dasharray="3 2"':''}/>
+  <path d="M12 6 16.5 16 12 13.5 7.5 16z" fill="#fff" transform="rotate(${rot} 12 12)"/></svg>`}
+function vehLine(v){const st=v.silent?T('silent'):tx(UI.vst[v.state||'free']),pl=v.at||v.to;
+ return `${st}${pl&&!v.silent?' '+esc(tx(pl)):''}${v.eta_min&&v.state==='enroute'&&!v.silent?` · ~${v.eta_min} min`:''}${v.passengers?` · ${v.passengers} ${T('onboard')}`:''}`}
+function vehRow(v,plans){const kind=tx(META.vehicle_kinds[v.kind]||META.vehicle_kinds.bus);
+ return `<div class="cell"><div class="rowh">${vehIcon(v,18)}<span class="t">${esc(v.name)} <span class="cap">${esc(kind)}</span></span>
+  ${(v.alerts||[]).includes('stuck')?`<span class="src" style="color:var(--destructive)">${ic('warn')}${T('stuck')}</span>`:''}${v.sim?'<span class="tag ex">SIM</span>':''}
+  <button class="btn icon" aria-label="${T('show')}" title="${T('show')}" onclick="map.flyTo([${v.lat},${v.lon}],13)">${ic('loc')}</button></div>
+  <div class="sec" style="margin:2px 0 0 26px">${vehLine(v)}</div>
+  <div class="cap" style="margin-left:26px">${ago(v.ts)} ${T('ago')}${v.accuracy_m!=null?' · ±'+Math.round(v.accuracy_m)+' m':''}${v.gnss?' · '+esc(v.gnss):''}${v.batt!=null?' · '+Math.round(v.batt)+'% 🔋':''}${v.delivered?` · ${fmt(v.delivered)} ${T('delivered')}`:''}</div>
+  ${!v.sim?`<div class="actions" style="margin-left:26px"><label class="cap" for="px-${esc(v.id)}">${T('onboard')}</label><input id="px-${esc(v.id)}" type="number" min="0" style="width:70px" value="${v.passengers||0}"
+   onchange="api('POST','/api/tracking/${encodeURIComponent(v.id)}',{passengers:+this.value})">
+   ${plans?`<select aria-label="${T('assign')}" onchange="api('POST','/api/tracking/${encodeURIComponent(v.id)}',{plan_id:this.value||null})"><option value="">${T('assign')}…</option>${plans.map(p=>`<option value="${p.id}" ${p.id===v.plan_id?'selected':''}>${p.id} · ${esc(tx(META.labels.hazards[p.hazard]))}</option>`).join('')}</select>`:''}
+   <button class="btn icon" aria-label="${T('remove')}" title="${T('remove')}" onclick="api('DELETE','/api/tracking/${encodeURIComponent(v.id)}')">${ic('x')}</button></div>`:''}</div>`}
+const browserUrl=(lat,lon)=>`https://browser.dataspace.copernicus.eu/?zoom=13&lat=${lat.toFixed(4)}&lng=${lon.toFixed(4)}`;
+const LL=window.L,map=LL.map('map').setView([42.75,25.4],7),markers={},mkKey={},overlay=LL.layerGroup().addTo(map);
+const baseOsm=LL.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:17,className:'osm',attribution:'© OpenStreetMap'}).addTo(map);
+const baseS2=LL.tileLayer('https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless-2024_3857/default/g/{z}/{y}/{x}.jpg',{maxZoom:16,
+ attribution:'<a href="https://s2maps.eu" target="_blank" rel="noopener">Sentinel-2 cloudless - https://s2maps.eu</a> by EOX IT Services GmbH (Contains modified Copernicus Sentinel data 2024)'});
+const satLayer=LL.layerGroup().addTo(map),fireLayer=LL.layerGroup().addTo(map),vehLayer=LL.layerGroup().addTo(map);
+const fwi=LL.tileLayer.wms('https://maps.effis.emergency.copernicus.eu/effis',{layers:'ecmwf007.fwi',format:'image/png',transparent:true,opacity:.55,
+ crs:LL.CRS.EPSG4326,TIME:new Date().toISOString().slice(0,10),attribution:'EFFIS, Copernicus EMS'});
+let layerCtl=null;
+function layerControl(){if(layerCtl)map.removeControl(layerCtl);
+ const ov={[T('layVeh')]:vehLayer,[T('layDet')]:satLayer,[T('layHot')]:fireLayer,[T('layFwi')]:fwi};
+ if(META.wms.instance){const to=new Date(),fr=new Date(to-10*864e5),ti=fr.toISOString().slice(0,10)+'/'+to.toISOString().slice(0,10);
+  META.wms.layers.forEach(l=>{window._wms=window._wms||{};window._wms[l]=window._wms[l]||LL.tileLayer.wms('https://sh.dataspace.copernicus.eu/ogc/wms/'+META.wms.instance,
+   {layers:l,format:'image/png',transparent:true,maxcc:30,TIME:ti,showLogo:false,attribution:'Copernicus Sentinel data, CDSE'});ov['Sentinel Hub: '+l]=window._wms[l]})}
+ layerCtl=LL.control.layers({[T('baseMap')]:baseOsm,[T('baseS2')]:baseS2},ov,{position:'topright'}).addTo(map)}
+
+function setLang(l){lang=l;localStorage.setItem('kriza.lang',l);document.documentElement.lang=l;Object.keys(mkKey).forEach(k=>delete mkKey[k]);statics();render();if(openId)showSite(openId)}
+function setTab(k){tab=k;statics();render()}
+function statics(){
+ const t=(id,k)=>$(id).textContent=T(k);
+ t('t-levels','levels');t('t-sitrep','sitrep');t('b-sitrep','aiSitrep');t('t-decisions','decisions');t('t-alerts','alertsT');t('t-top','top');t('b-cycle','cycle');
+ t('t-sectors','sectors');t('t-impacted','impacted');t('t-agents','agentsT');t('t-feeds','feeds');t('t-bus','bus');t('t-scen','scen');t('t-scen-help','scenHelp');t('b-clear','clear');
+ t('t-ask','askT');t('t-satpic','satpic');t('b-satopen','satOpen');t('t-sat-help','satHelp');t('t-satdet','satdet');t('t-gal','gal');t('t-quota','quota');t('t-satprod','satprod');t('t-hot','hot');t('t-scenes','scenes');t('l-q','askL');t('b-ask','send');t('t-ground','ground');t('t-ground-help','groundHelp');
+ $('b-bg').setAttribute('aria-pressed',lang==='bg');$('b-en').setAttribute('aria-pressed',lang==='en');
+ document.querySelectorAll('.pane').forEach(e=>e.classList.toggle('on',e.id==='pane-'+tab));
+ if(!META)return;
+ $('scen').innerHTML=Object.entries(META.scenarios).map(([k,v])=>`<div class="cell"><h3>${esc(tx(v.name))}</h3><div class="actions">`+
+   META.stages.map(s=>`<button class="btn" onclick="api('POST','/api/scenario',{key:'${k}',stage:'${s}'})">${tx(UI.stage[s])}</button>`).join('')+`</div></div>`).join('');
+ $('legend').innerHTML=[0,1,2,3].map(i=>`<div>${glyph(i)} ${esc(tx(META.labels.levels[i]))}</div>`).join('')+`<div>${glyph(2,1)} ${T('lgForecast')}</div>
+  <div><svg width="16" height="16" viewBox="0 0 20 20"><rect x="4" y="4" width="12" height="12" fill="var(--l2)" stroke="var(--label)" stroke-width="1.5"/></svg> ${T('lgGround')}</div>
+  <div><svg width="16" height="16" viewBox="0 0 20 20"><circle cx="10" cy="10" r="7.5" fill="none" stroke="var(--sat)" stroke-width="2.2"/></svg> ${T('lgSat')}</div>
+  <div><svg width="16" height="16" viewBox="0 0 20 20"><path d="M10 3 17 16H3z" fill="var(--sat)" stroke="var(--surface)" stroke-width="1.2"/></svg> ${T('lgHot')}</div>
+  <div>${vehIcon({heading:45},16)} ${T('lgVeh')}</div>
+  <div>${strip({now:12,h24:40,h72:80})}</div><div class="cap" style="margin-top:2px">${T('lgStrip')}</div>`;
+ layerControl();
+}
+$('b-cycle').onclick=()=>api('POST','/api/cycle');
+
+function render(){
+ if(!S||!META)return;
+ const n=[0,0,0,0];Object.values(S.risk).forEach(r=>n[r.lvl]++);
+ const live=S.plans.filter(p=>['proposed','active','paused'].includes(p.status)).length;
+ const SAT=S.satellite,detSites=[...new Set(SAT.detections.map(d=>d.site_id))];
+ const counts={sat:detSites.length,flags:S.alerts.length,evac:live,ground:S.ground.length,ex:S.scenarios.length};
+ $('nav').innerHTML=SECTIONS.map(k=>`<button onclick="setTab('${k}')" ${k===tab?'aria-current="page"':''}>${ic(k)}<span>${T(k)}</span>${counts[k]?`<span class="n num">${counts[k]}</span>`:''}</button>`).join('');
+ $('exercise').style.display=S.exercise?'inline-block':'none';$('exercise').textContent=T('exercise');
+ const c=S.cycle,llm=S.llm;
+ $('status').textContent=`${S.mode==='sim'?T('simulate'):'Live'} · #${c.n} ${c.running?'…':tm(c.finished)} · LLM ${llm.available?llm.model:'–'}`;
+ $('status').title=llm.detail;
+ $('kpis').innerHTML=[3,2,1,0].map(i=>`<div><b>${n[i]}</b><span>${glyph(i,0,14)} ${esc(tx(META.labels.levels[i]))}</span></div>`).join('');
+ const a=ai.sitrep&&ai.sitrep[lang];
+ $('sitrep').innerHTML=esc(S.sitrep[lang]||'…')+(a?`<hr style="border:0;border-top:1px solid var(--sep);margin:9px 0">${esc(a)}`:'');
+ $('s-crises').style.display=S.crises.length?'block':'none';
+ $('crises').innerHTML=S.crises.map(c=>{const s=siteOf(c.site_id);return `<div class="group"><div class="cell"><div class="rowh">${glyph(3)}<h3 class="t">${esc(tx(META.labels.hazards[c.hazard]))} · ${esc(tx(s.name))}</h3>${c.sat?`<span class="cap">${T('confirmedBy')}</span> ${chip(c.src)}`:''}</div>
+  <div class="sec" style="margin-top:3px">${c.id} · ${T('radius')} ${c.radius_km} ${T('km')}${c.status==='active'?' · '+tx(UI.ps.active):''}${c.exercise?' <span class="tag ex">EX</span>':''}</div>
+  <div class="actions">${c.status==='proposed'?`<button class="btn pri" onclick="arm(this,()=>api('POST','/api/crisis/${c.id}/declare'))">${T('declare')}</button><button class="btn" onclick="api('POST','/api/crisis/${c.id}/dismiss')">${T('dismiss')}</button>`
+   :`<button class="btn" onclick="arm(this,()=>api('POST','/api/crisis/${c.id}/close'))">${T('close')}</button>`}
+  <button class="btn icon" aria-label="${T('show')}" title="${T('show')}" onclick="map.flyTo([${c.lat},${c.lon}],10)">${ic('loc')}</button></div></div>${casBlock(S.casualties[c.id])}</div>`}).join('');
+ const row=(sid,sub)=>{const s=siteOf(sid),r=S.risk[sid],dr=r.drivers[0];return `<button class="row" onclick="showSite('${sid}',1)"><div class="rowh">${glyph(r.lvl,r.lvl>r.lvl_now)}<span class="t">${esc(tx(s.name))}</span>${dr?chip(dr.src):''}${strip(r)}</div>${sub?`<div class="sec" style="margin:3px 0 0 24px">${sub}</div>`:''}</button>`};
+ const topIds=Object.keys(S.risk).sort((x,y)=>Math.max(S.risk[y].now,S.risk[y].h24,S.risk[y].h72)-Math.max(S.risk[x].now,S.risk[x].h24,S.risk[x].h72)).slice(0,6);
+ $('top').innerHTML=topIds.map(id=>row(id,esc(tx(META.labels.sectors[siteOf(id).sector]))+(S.risk[id].drivers[0]?' · '+esc(tx(META.labels.hazards[S.risk[id].drivers[0].hazard])):''))).join('');
+ $('alerts').innerHTML=S.alerts.length?S.alerts.slice(0,80).map(a=>row(a.site_id,`${esc(tx(META.labels.levels[a.level]))} · ${a.hazard?esc(tx(META.labels.hazards[a.hazard])):''} · ${esc(tx(META.labels.horizons[a.horizon]))} · ${tm(a.updated)}${a.exercise?' <span class="tag ex">EX</span>':''}`+
+   (a.ai&&a.ai[lang]?`<div class="txt" style="color:var(--label);margin-top:4px">${esc(a.ai[lang])}</div>`:''))).join(''):`<div class="empty">${T('noAlerts')}</div>`;
+ for(const s of META.sites){const r=S.risk[s.id];if(!r)continue;const key=r.lvl+'|'+r.lvl_now,sz=[12,18,20,24][r.lvl];
+  if(mkKey[s.id]!==key){mkKey[s.id]=key;markers[s.id].setIcon(LL.divIcon({className:'mk',html:glyph(r.lvl,r.lvl>r.lvl_now,sz),iconSize:[sz,sz]}));markers[s.id].setZIndexOffset(r.lvl*1000)}
+  markers[s.id].setTooltipContent(`<b>${esc(tx(s.name))}</b><br><span class="sec">${esc(tx(META.labels.sectors[s.sector]))}</span><br>${strip(r)}`)}
+ const seen=new Set(),DET=SAT.detections.filter(d=>{const k=d.site_id+d.src+d.metric;if(seen.has(k))return false;seen.add(k);return true});
+ const pst=k=>{const v=S.sources[k];return !v?{lv:0,h:1,t:'–'}:v.off?{lv:1,h:1,t:T('off')}:v.ok?{lv:0,h:0,t:T('ok')}:{lv:3,h:0,t:T('failing')}};
+ const detRow=d=>{const s=siteOf(d.site_id),r=S.risk[d.site_id];return `<button class="row" onclick="showSite('${d.site_id}',1)"><div class="rowh">${glyph(r.lvl,r.lvl>r.lvl_now)}<span class="t">${esc(tx(s.name))}</span>${chip(d.src)}</div>
+  <div class="sec" style="margin:3px 0 0 24px">${esc(tx(META.labels.hazards[d.hazard]))} · ${detText(d)} · ${T('observed')} ${ago(d.date)} ${T('ago')}${S.exercise?' <span class="tag ex">EX</span>':''}</div></button>`};
+ const prodLine=P=>{const q=pst(P.k),v=S.sources[P.k]||{};return `<div class="rowh" style="padding:4px 0">${glyph(q.lv,q.h,14)}<span class="t">${P.n}</span><span class="cap">${q.t}${v.count?' · '+v.count:''}</span></div>`};
+ $('satpic').innerHTML=`<div class="cell">${PRODUCTS.slice(0,4).map(prodLine).join('')}<div class="cap" style="margin-top:4px">${SAT.covered} ${T('covered')} · ${SAT.hotspots.length} ${lang==='bg'?'огнища за 48 ч':'fire hotspots in 48 h'}</div></div>`+
+  (DET.length?DET.slice(0,3).map(detRow).join(''):`<div class="empty">${T('noDet')}</div>`);
+ $('satdet').innerHTML=DET.length?DET.slice(0,40).map(detRow).join(''):`<div class="empty">${T('noDet')}</div>`;
+ $('satprod').innerHTML=PRODUCTS.map(P=>{const q=pst(P.k),v=S.sources[P.k]||{};
+  return `<div style="padding:5px 0;border-top:1px solid var(--sep)"><div class="rowh">${glyph(q.lv,q.h,14)}<span class="t">${P.n}</span><span class="cap num">${q.t}${v.count?' · '+v.count:''}</span></div>
+   <div class="sec" style="margin-left:22px">${tx(P.m)}${P.h?' → '+P.h.split(',').map(h=>esc(tx(META.labels.hazards[h]))).join(', '):''}</div>${v.off||(v.ok===false)?`<div class="cap" style="margin-left:22px">${esc(v.detail||'')}</div>`:''}</div>`}).join('').replace('border-top:1px solid var(--sep)','border-top:0');
+ $('hot').innerHTML=SAT.hotspots.length?SAT.hotspots.slice(0,30).map(f=>{let best=null,bd=1e9;for(const s of META.sites){const d=Math.hypot((s.lat-f.lat)*111,(s.lon-f.lon)*111*Math.cos(f.lat*Math.PI/180));if(d<bd){bd=d;best=s}}
+  return `<div class="cell"><div class="rowh">${chip('FIRMS')}<span class="t num">${f.lat.toFixed(3)}, ${f.lon.toFixed(3)} · FRP ${f.frp} MW</span><button class="btn icon" aria-label="${T('show')}" title="${T('show')}" onclick="map.flyTo([${f.lat},${f.lon}],12)">${ic('loc')}</button></div>
+   <div class="cap" style="margin-top:2px">${ago(f.time)} ${T('ago')} · ${bd.toFixed(1)} ${T('km')} ${lang==='bg'?'от':'from'} ${esc(tx(best.name))}${f.sim?' <span class="tag ex">SIM</span>':''}</div></div>`}).join(''):`<div class="empty">${T('none')}</div>`;
+ $('scenes').innerHTML=SAT.scenes.length?'<table>'+SAT.scenes.map(c=>`<tr><td>${chip(c.mission==='SENTINEL-1'?'S1':'S2')}</td><td class="sec">${esc(tx(siteOf(c.site_id).name))}</td><td class="r" style="white-space:nowrap">${c.cloud!=null?Math.round(c.cloud)+'% ☁':''}</td><td class="r sec" style="white-space:nowrap">${ago(c.start)}</td></tr>`).join('')+'</table>':`<div class="sec">${T('none')}</div>`;
+ {const per={},ids=[];for(const d of DET){if(ids.includes(d.site_id)||(per[d.hazard]||0)>=2)continue;per[d.hazard]=(per[d.hazard]||0)+1;ids.push(d.site_id);if(ids.length>=6)break}
+  loadGallery(ids)}
+ vehLayer.clearLayers();
+ S.vehicles.forEach(v=>{if(v.track&&v.track.length>1)LL.polyline(v.track.map(p=>[p[0],p[1]]),{color:getComputedStyle(document.documentElement).getPropertyValue('--accent').trim(),weight:2,opacity:v.sim?.35:.7}).addTo(vehLayer);
+  LL.marker([v.lat,v.lon],{icon:LL.divIcon({className:'vm',html:vehIcon(v),iconSize:[22,22]}),zIndexOffset:4000,keyboard:false})
+   .bindTooltip(`<b>${esc(v.name)}</b> · ${esc(tx(META.vehicle_kinds[v.kind]||META.vehicle_kinds.bus))}<br>${vehLine(v)}<br><span class="sec">${ago(v.ts)} ${T('ago')}${v.gnss?' · '+esc(v.gnss):''}</span>`).addTo(vehLayer)});
+ {const u=S.usage||{},L=u.limits||{monthly_requests:30000,monthly_pu:30000,budget_stop:.8},rq=u.requests||0,pu=u.pu||0;
+  const d=new Date(),day=d.getUTCDate()+d.getUTCHours()/24,dim=new Date(d.getUTCFullYear(),d.getUTCMonth()+1,0).getDate(),proj=x=>x/Math.max(day,1)*dim;
+  const bar=(x,lim)=>{const sh=x/lim,c=sh>=1?'var(--l3)':sh>=L.budget_stop?'var(--l2)':'var(--accent-fill)';return `<div class="meter"><i style="width:${Math.min(100,sh*100).toFixed(1)}%;background:${c}"></i></div>`};
+  $('quota').innerHTML=`<div class="rowh"><span class="t">${fmt(rq)} / ${fmt(L.monthly_requests)} ${T('req')}</span><span class="cap">${T('projected')} ~${fmt(proj(rq))}</span></div>${bar(rq,L.monthly_requests)}
+   <div class="rowh"><span class="t">${pu.toFixed(1)} / ${fmt(L.monthly_pu)} ${T('pu')}</span><span class="cap">${T('projected')} ~${fmt(proj(pu))}</span></div>${bar(pu,L.monthly_pu)}
+   <div class="cap">${T('quotaNote')} ${Math.round(L.budget_stop*100)}%. PU: ${u.measured?T('measured'):T('estimated')}.${S.mode==='sim'?' <span class="tag ex">SIM</span>':''}</div>`}
+ satLayer.clearLayers();fireLayer.clearLayers();
+ const csat=getComputedStyle(document.documentElement).getPropertyValue('--sat').trim();
+ detSites.forEach(id=>{const s=siteOf(id),ds=SAT.detections.filter(d=>d.site_id===id);
+  LL.circleMarker([s.lat,s.lon],{radius:17,color:csat,weight:2.5,fill:false,interactive:true}).bindTooltip(`<b>${esc(tx(s.name))}</b><br>`+ds.map(d=>`${esc(META.source_labels[d.src])}: ${detText(d)}`).join('<br>')).on('click',()=>showSite(id)).addTo(satLayer)});
+ SAT.hotspots.forEach(f=>LL.marker([f.lat,f.lon],{icon:LL.divIcon({className:'mk',html:'<svg width="14" height="14" viewBox="0 0 20 20"><path d="M10 2 18 17H2z" fill="'+csat+'" stroke="#fff" stroke-width="1.5"/></svg>',iconSize:[14,14]}),keyboard:false})
+  .bindTooltip(`VIIRS/MODIS · FRP ${f.frp} MW · ${ago(f.time)} ${T('ago')}`).addTo(fireLayer));
+ overlay.clearLayers();
+ const css=v=>getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+ const C={l1:css('--l1'),l2:css('--l2'),l3:css('--l3'),l0:css('--l0'),acc:css('--accent'),lab:css('--label')};
+ S.scenarios.forEach(x=>LL.circle([x.lat,x.lon],{radius:x.radius_km*1000,color:C.lab,weight:1,dashArray:'6 6',fill:false}).addTo(overlay));
+ S.ground.filter(r=>r.index>.2||r.type==='road_closed'||r.type==='power_outage').forEach(r=>{const lv=r.type==='road_closed'?3:r.index>=.75?3:r.index>=.5?2:1,t=META.ground_types[r.type];
+  LL.rectangle([[r.lat-.012,r.lon-.017],[r.lat+.012,r.lon+.017]],{color:C.lab,weight:1.5,fillColor:C['l'+lv],fillOpacity:.95}).bindTooltip(`${esc(tx(t))}: ${r.value} ${esc(t.unit)}<br><span class="sec">${esc(r.source)}</span>`).addTo(overlay)});
+ S.crises.forEach(x=>x.radius_km&&LL.circle([x.lat,x.lon],{radius:x.radius_km*1000,color:C.l3,weight:2,fillOpacity:.06}).addTo(overlay));
+ S.plans.filter(p=>['proposed','active','paused'].includes(p.status)).forEach(p=>{
+  p.tasks.forEach(t=>{const done=t.people?t.evacuated/t.people:1;
+   t.dests.forEach(d=>LL.polyline([[t.lat,t.lon],[d.lat,d.lon]],{color:C.acc,weight:2,opacity:p.status==='active'?.9:.5,dashArray:p.status==='active'?null:'4 6'}).bindTooltip(`${esc(tx(t.name))} → ${esc(tx(d.name))}: ${fmt(d.people)} · ${d.km} ${T('km')}`).addTo(overlay));
+   LL.circleMarker([t.lat,t.lon],{radius:6,color:C.lab,weight:1.5,fillColor:done>=1?C.l0:C.acc,fillOpacity:1}).bindTooltip(`${esc(tx(t.name))}: ${fmt(t.evacuated)} / ${fmt(t.people)}`).addTo(overlay)});
+  if(p.plume_to!=null){const R=p.radius_km/111*1.6,a=p.plume_to*Math.PI/180;
+   LL.polyline([[p.lat,p.lon],[p.lat+R*Math.cos(a),p.lon+R*Math.sin(a)/Math.cos(p.lat*Math.PI/180)]],{color:C.lab,weight:4,opacity:.55,dashArray:'2 8'}).bindTooltip(T('plume')).addTo(overlay)}});
+ const actPlans=S.plans.filter(p=>['active','paused','proposed'].includes(p.status)&&p.mode==='evacuate'),un=S.vehicles.filter(v=>!v.plan_id);
+ const help=`<div class="cap" style="margin:0 4px 12px">${T('vehHelp')}: <code>${esc(location.origin)}/api/tracking/osmand</code>. ${T('vehNote')}</div>`;
+ $('plans').innerHTML=(S.plans.length?S.plans.slice().reverse().map(planCard).join(''):`<div class="group"><div class="empty">${T('noPlans')}</div></div>`)+
+  (un.length?`<h2>${T('vehUn')}</h2><div class="group">${un.map(v=>vehRow(v,actPlans)).join('')}</div>`:'')+help;
+ $('sectors').innerHTML='<table>'+Object.entries(S.continuity.sectors||{}).map(([k,v])=>{const i={ok:0,watch:1,degraded:2,critical:3}[v.status];
+  return `<tr><td><span class="rowh">${glyph(i,0,14)} ${esc(tx(META.labels.sectors[k]))}</span></td><td class="sec">${tx(UI.st[v.status])}</td><td class="r">${v.impacted} / ${v.n}</td></tr>`}).join('')+'</table>';
+ $('impacted').innerHTML=(S.continuity.sites||[]).slice(0,25).map(x=>row(x.site_id,`${x.actions[lang].map(esc).join('. ')}.<br>${T('backup')}: ${x.backups.map(b=>esc(tx(siteOf(b.site_id).name))+' ('+b.km+' '+T('km')+')').join(', ')||'–'}<br>${T('deps')} (${x.dependants_n}): ${x.dependants.slice(0,3).map(d=>esc(tx(siteOf(d).name))).join(', ')||'–'}`)).join('')||`<div class="empty">${T('none')}</div>`;
+ $('ground').innerHTML=S.ground.slice(0,80).map(r=>gRow(r,1)).join('')||`<div class="empty">${T('none')}</div>`;
+ $('agents').innerHTML=S.agents.map(a=>`<div class="cell"><div class="rowh">${glyph(a.error?3:a.status==='busy'?1:0,0,14)}<span class="t">${esc(tx(a.title))}</span><span class="cap num">${a.handled} · ${tm(a.last)}</span></div><div class="sec" style="margin:2px 0 0 22px">${esc(a.error||tx(a.note))}</div></div>`).join('');
+ $('feeds').innerHTML='<table>'+Object.entries(S.sources).map(([k,v])=>`<tr><td><span class="rowh">${glyph(v.ok?0:3,0,14)} ${k}</span></td><td class="sec">${esc(v.detail)}</td><td class="r">${v.count}</td></tr>`).join('')+
+  `<tr><td><span class="rowh">${glyph(S.llm.available?0:1,0,14)} ollama</span></td><td class="sec">${esc(S.llm.model)}: ${esc(S.llm.detail)}</td><td class="r">${S.llm.calls}</td></tr></table>`;
+ $('bus').innerHTML=busLog.slice(-80).reverse().map(m=>`<div>${tm(m.ts)} <b>${m.sender}</b> ${esc(tx(m.note))}</div>`).join('');
+ $('scen-active').style.display=S.scenarios.length?'block':'none';$('b-clear').style.display=S.scenarios.length?'inline-block':'none';
+ $('scen-active').innerHTML=S.scenarios.map(x=>`<div class="cell"><div class="rowh"><span class="t">${esc(tx(x.name))}</span><span class="tag ex">${tx(UI.stage[x.stage])}</span><button class="btn icon" aria-label="${T('remove')}" title="${T('remove')}" onclick="api('DELETE','/api/scenario?id=${x.id}')">${ic('x')}</button></div></div>`).join('');
+}
+function casBlock(c){
+ if(!c)return '';const sc=c.scenarios,m=c.method,K=['no_action','current','full_plan'];
+ let h=`<div class="cell"><div class="rowh"><h3 class="t">${T('cas')}</h3><span class="tag">${T(m.basis)}</span></div>`;
+ if(c.kind==='tech_nuclear')h+='<table style="margin-top:6px"><tr><th></th><th class="r">'+T('present')+'</th></tr>'+K.map(k=>`<tr><td>${tx(UI.sc[k])}</td><td class="r"><b>${fmt(sc[k].present)}</b></td></tr>`).join('')+'</table>';
+ else{h+=`<table style="margin-top:6px"><tr><th></th><th class="r">${T('fatal')}</th><th class="r">${T('injured')}</th></tr>`+K.map(k=>`<tr><td>${tx(UI.sc[k])}</td><td class="r"><b>${fmt(sc[k].fatal.mid)}</b> <span class="sec">(${fmt(sc[k].fatal.lo)}–${fmt(sc[k].fatal.hi)})</span></td><td class="r">${fmt(sc[k].injured)}</td></tr>`).join('')+'</table>';
+  h+=`<div style="margin-top:6px;font-weight:500">${c.mitigable?T('saved')+': ~'+fmt(c.saved_full):T('notMit')}</div>`}
+ return h+`<div class="cap" style="margin-top:6px">${fmt(c.exposed)} ${T('people')} · ${T('radius')} ${c.radius_km} ${T('km')} · ${T('lead')} ${c.lead_min>=60?Math.round(c.lead_min/60)+' '+T('h'):c.lead_min+' min'}. ${esc(tx(m))}. ${T('casNote')}</div></div>`}
+function gRow(r,del){const t=META.ground_types[r.type],lv=r.type==='road_closed'?3:r.index>=.75?3:r.index>=.5?2:r.index>.2?1:0;
+ return `<div class="cell"><div class="rowh">${glyph(lv,0,14)}<span class="t">${esc(tx(t))}${t.unit==='0/1'?'':`: <span class="num">${r.value}</span> ${esc(t.unit)}`}${r.hazard?' · '+esc(tx(META.labels.hazards[r.hazard])):''}</span>
+  <button class="btn icon" aria-label="${T('show')}" title="${T('show')}" onclick="map.flyTo([${r.lat},${r.lon}],11)">${ic('loc')}</button>
+  ${del?`<button class="btn icon" aria-label="${T('remove')}" title="${T('remove')}" onclick="api('DELETE','/api/ground?id='+encodeURIComponent('${esc(r.id)}'))">${ic('x')}</button>`:''}</div>
+  <div class="cap" style="margin-left:22px">${esc(r.source)} ${esc(r.station)} · ${tm(r.ts)}${r.km!=null?' · '+r.km+' '+T('km'):''}${r.n>1?' · n='+r.n:''}${r.weight<1?' · ×'+r.weight:''}${r.sim?' <span class="tag ex">SIM</span>':''}${r.note?' · '+esc(r.note):''}</div></div>`}
+function planCard(p){
+ const pct=p.people?100*p.evacuated/p.people:0,B=(a,k,cls='',conf=0)=>`<button class="btn ${cls}" onclick="${conf?`arm(this,()=>api('POST','/api/evac/${p.id}/${a}'))`:`api('POST','/api/evac/${p.id}/${a}')`}">${T(k)}</button>`;
+ let btn='';
+ if(p.status==='proposed')btn=B('approve','approve','pri')+B('cancel','cancel','des',1);
+ if(p.status==='active')btn=B('pause','pause')+B('complete','complete')+B('cancel','cancel','des',1);
+ if(p.status==='paused')btn=B('resume','resume','pri')+B('complete','complete')+B('cancel','cancel','des',1);
+ if(p.status==='completed')btn=B('return','ret','pri')+B('close','closePlan');
+ if(p.status==='returning'||p.status==='cancelled')btn=B('close','closePlan');
+ const live=['proposed','active','paused'].includes(p.status)&&p.mode==='evacuate',warn=t=>`<div class="note">${ic('warn')}<span>${t}</span></div>`;
+ let h=`<div class="group"><div class="cell"><div class="rowh"><h3 class="t">${esc(tx(META.labels.hazards[p.hazard]))}</h3><span class="tag">${tx(UI.ps[p.status])}</span>${p.exercise?'<span class="tag ex">EX</span>':''}</div>`;
+ if(p.mode==='shelter')h+=`<p style="margin-top:6px">${T('shelterMode')}</p>`;
+ else h+=`<div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pct.toFixed(0)}"><i style="width:${pct.toFixed(1)}%"></i></div>
+  <div class="rowh"><span class="t num">${fmt(p.evacuated)} / ${fmt(p.people)} ${T('people')}</span><span class="sec num">${T('eta')} ~${p.eta_h} ${T('h')}</span></div>
+  <div class="cap">${p.id} · ${T('radius')} ${p.radius_km} ${T('km')}${p.plume_to!=null?' · '+T('plume')+' '+Math.round(p.plume_to)+'°':''}</div>`;
+ if(p.shortfall)h+=warn(`${T('shortfall')}: ${fmt(p.shortfall)}`);
+ if(p.blocked&&live)h+=warn(`${T('blocked')}: ${p.blocked}`)+`<div class="actions">${B('replan','replan')}</div>`;
+ if(p.suggest_radius&&live)h+=warn(`${T('suggest')}: ${p.suggest_radius} ${T('km')}`);
+ h+=`<div class="actions">${btn}<button class="btn" onclick="brief('${p.id}')">${T('brief')}</button></div>`;
+ if(live)h+=`<div class="actions"><label for="r-${p.id}" class="sec">${T('expand')}</label><input id="r-${p.id}" type="number" class="num" style="width:70px" value="${p.suggest_radius||Math.round(p.radius_km*1.5)}"><span class="sec">${T('km')}</span><button class="btn" onclick="api('POST','/api/evac/${p.id}/expand',{radius_km:+$('r-${p.id}').value})">${T('expandB')}</button></div>`;
+ h+=`</div><div class="cell sec">${esc(tx(p.advice))}</div>`;
+ if(ai['p'+p.id+lang])h+=`<div class="cell txt">${esc(ai['p'+p.id+lang])}</div>`;
+ if(p.tasks.length)h+=`<div class="cell"><table><tr><th>${T('wave')}</th><th>${T('settlement')}</th><th class="r">${T('evacd')}</th><th>${T('to')}</th></tr>`+p.tasks.map(t=>`<tr><td class="num">${t.wave}</td><td>${esc(tx(t.name))}<div class="cap">${t.km_from_center} ${T('km')}${t.priority?' · '+fmt(t.priority)+' '+T('prio'):''}</div></td>
+  <td class="r">${fmt(t.evacuated)} / ${fmt(t.people)}${!p.exercise&&['active','paused'].includes(p.status)?`<br><input type="number" aria-label="${T('evacd')}: ${esc(tx(t.name))}" style="width:80px;margin-top:3px" value="${Math.round(t.evacuated)}" onchange="api('POST','/api/evac/${p.id}/progress',{town_id:'${t.town_id}',evacuated:+this.value})">`:''}</td>
+  <td>${t.dests.map(d=>`${esc(tx(d.name))} <span class="num">${fmt(d.people)}</span><div class="cap">${d.km} ${T('km')} ${tx(d.dir)} · ~${d.eta_min} min</div>`).join('')||'–'}${t.unassigned?`<div class="cap" style="color:var(--destructive)">+${fmt(t.unassigned)} ${T('shortfall').toLowerCase()}</div>`:''}</td></tr>`).join('')+'</table></div>';
+ {const vs=S.vehicles.filter(v=>v.plan_id===p.id);if(vs.length||['active','paused'].includes(p.status)){
+  const real=vs.filter(v=>!v.sim),moving=vs.filter(v=>v.state==='enroute'&&!v.silent).length,sil=vs.filter(v=>v.silent).length,del=real.reduce((a,v)=>a+(v.delivered||0),0);
+  h+=`<div class="cell"><div class="rowh"><h3 class="t">${T('veh')}</h3><span class="cap num">${vs.length} · ${moving} ${T('enrouteN')}${sil?` · ${sil} ${T('silent')}`:''}${del?` · ${fmt(del)} ${T('tracked')}`:''}</span></div></div>`+
+   (vs.length?vs.slice(0,12).map(v=>vehRow(v,null)).join(''):`<div class="cell sec">${T('noVeh')}</div>`)}}
+ if(p.log.length)h+=`<div class="cell log">`+p.log.slice(-5).reverse().map(l=>`<div>${tm(l.ts)} ${esc(l[lang])}</div>`).join('')+'</div>';
+ return h+'</div>'}
+async function brief(id){ai['p'+id+lang]=T('thinking');render();const r=await api('POST',`/api/evac/${id}/briefing`,{lang});ai['p'+id+lang]=r?r.text+(r.ai?'':'\n'+T('rule')):'–';render()}
+async function aiSitrep(){ai.sitrep=ai.sitrep||{};ai.sitrep[lang]=T('thinking');render();const r=await api('POST','/api/sitrep',{lang});ai.sitrep[lang]=r?r.text+(r.ai?'':'\n'+T('rule')):'–';render()}
+async function ask(){const q=$('q').value.trim();if(!q)return;$('answer').textContent=T('thinking');const r=await api('POST','/api/ask',{q,lang});$('answer').textContent=r?r.text:'–'}
+
+const imgLayer=LL.layerGroup().addTo(map);
+let viewer={sid:null,prod:null,rec:null},galleryKey='';
+async function imgFetch(sid,prod,opts=''){try{const r=await fetch(`/api/site/${sid}/imagery?product=${prod}${opts}`);return r.ok?await r.json():{status:'error',detail:{bg:'HTTP '+r.status,en:'HTTP '+r.status}}}
+ catch(e){return {status:'error',detail:{bg:String(e),en:String(e)}}}}
+function prodFor(sid){const g=S.satellite.detections.find(d=>d.site_id===sid),r=S.risk[sid],hz=g?g.hazard:(r&&r.drivers[0]?r.drivers[0].hazard:null);
+ return hz==='flood'?'s1_vv':hz==='fire'?'s2_swir':'s2_true'}
+const fdate=iso=>iso?new Date(iso).toLocaleDateString(lang==='bg'?'bg-BG':'en-GB',{day:'numeric',month:'short'}):'–';
+async function loadImages(sid,prod,refresh){const same=viewer.sid===sid&&viewer.prod===prod&&viewer.rec&&!refresh;viewer.sid=sid;viewer.prod=prod;
+ if(same)return drawViewer();viewer.rec=null;drawViewer();
+ const r=await imgFetch(sid,prod,refresh?'&refresh=1':'');if(viewer.sid!==sid||viewer.prod!==prod)return;viewer.rec=r;drawViewer()}
+function drawViewer(){const box=$('imgview');if(!box)return;const P=META.imagery,r=viewer.rec,sid=viewer.sid;
+ let h=`<span class="seg" role="group" aria-label="${T('imgT')}" style="display:flex">`+Object.keys(P).map(k=>`<button style="flex:1" aria-pressed="${k===viewer.prod}" onclick="loadImages('${sid}','${k}')">${esc(tx(P[k].label).split(' · ')[1])}</button>`).join('')+'</span>';
+ if(!r)h+=`<div class="cmp" style="display:grid;place-items:center"><span class="sec">${T('imgLoading')}</span></div>`;
+ else if(r.status==='off'||r.status==='error')h+=`<div class="note">${ic('warn')}<span>${esc(tx(r.detail))}</span></div>`;
+ else if(!r.after&&!r.before)h+=`<div class="empty" style="padding:12px 0">${T('imgNone')}</div>`;
+ else{const a=r.after,b=r.before,lab=(ph,k)=>`${T(k)} · ${fdate(ph.date)}${ph.cloud!=null?' · '+Math.round(ph.cloud)+'% ☁':''}`;
+  h+=`<div class="cmp" id="cmp">${b?`<img src="${b.url}" alt="${T('before')} ${fdate(b.date)}">`:''}${a?`<img id="cmp-a" src="${a.url}" alt="${T('after')} ${fdate(a.date)}" style="clip-path:inset(0 0 0 ${a&&b?50:0}%)">`:''}
+   ${a&&b?`<div class="line" id="cmp-l" style="left:50%"></div><span class="lab" style="left:8px">${lab(b,'before')}</span><span class="lab" style="right:8px">${lab(a,'after')}</span>
+   <input type="range" min="0" max="100" value="50" aria-label="${T('imgCmp')}" oninput="$('cmp-a').style.clipPath='inset(0 0 0 '+this.value+'%)';$('cmp-l').style.left=this.value+'%'">`
+   :`<span class="lab" style="left:8px">${lab(a||b,a?'after':'before')}</span>`}</div>
+  <div class="cap" style="margin-top:6px">${a&&b?T('imgCmp')+'. ':''}${esc(tx(P[viewer.prod].read))}</div>
+  <div class="log" style="margin-top:4px">${esc((a||b).scene||'')}${r.sim?' <span class="tag ex">SIM</span>':''}</div>
+  <div class="actions"><button class="btn" id="b-onmap" onclick="imgOnMap()">${imgLayer.getLayers().length?T('offMap'):T('onMap')}</button>
+   <a class="btn" style="text-decoration:none;display:inline-flex;align-items:center" href="${(a||b).url}" target="_blank" rel="noopener">${T('full')} ↗</a>
+   <button class="btn" onclick="loadImages('${sid}','${viewer.prod}',1)">${T('reload')}</button></div>`}
+ box.innerHTML=h}
+function imgOnMap(){if(imgLayer.getLayers().length){imgLayer.clearLayers();return drawViewer()}
+ const r=viewer.rec;if(!r)return;const ph=r.after||r.before,b=r.bbox,bd=[[b[1],b[0]],[b[3],b[2]]];
+ LL.imageOverlay(ph.url,bd,{opacity:.95}).addTo(imgLayer);
+ LL.rectangle(bd,{color:getComputedStyle(document.documentElement).getPropertyValue('--sat').trim(),weight:2,fill:false}).addTo(imgLayer);
+ map.fitBounds(bd,{padding:[30,30]});drawViewer()}
+async function loadGallery(ids){const key=lang+'|'+ids.join(',')+'|'+S.scenarios.map(x=>x.id+x.stage).join(',');if(key===galleryKey)return;galleryKey=key;
+ const cards=(await Promise.all(ids.map(async id=>{const p=prodFor(id);return {id,p,r:await imgFetch(id,p,'&cached=1')}}))).filter(c=>c.r.status==='ok'&&(c.r.after||c.r.before));
+ const card=c=>{const ph=c.r.after||c.r.before,s=siteOf(c.id);return `<button class="thumb" onclick="viewer.prod='${c.p}';showSite('${c.id}',1)"><img src="${ph.url}" alt="${esc(tx(s.name))}" loading="lazy">
+  <span>${esc(tx(s.name))}</span><span class="cap">${esc(tx(META.imagery[c.p].label))} · ${fdate(ph.date)}${c.r.sim?' · SIM':''}</span></button>`};
+ if(galleryKey!==key)return;
+ $('gallery').innerHTML=cards.length?cards.map(card).join(''):`<div class="sec">${T('galNone')}</div>`;
+ $('ovgallery').innerHTML=cards.slice(0,3).map(card).join('')}
+function closeSite(){openId=null;imgLayer.clearLayers();$('main').classList.remove('insp');setTimeout(()=>map.invalidateSize(),0)}
+async function showSite(id,fly){
+ openId=id;const d=await (await fetch('/api/site/'+id)).json(),s=d.site,r=d.risk,h=d.hazards,el=$('insp');
+ let x=`<div class="rowh" style="margin:0 4px 2px"><h1 class="t" style="font-size:17px">${esc(tx(s.name))}</h1><button class="btn icon" aria-label="${T('closeP')}" title="${T('closeP')}" onclick="closeSite()">${ic('x')}</button></div>
+  <div class="sec" style="margin:0 4px">${esc(tx(META.labels.sectors[s.sector]))} · <span class="num">${s.lat.toFixed(3)}, ${s.lon.toFixed(3)}</span> · ${s.geo==='unverified'?T('unver'):s.geo==='verified'?T('verified'):T('approx')}</div>
+  ${s.plant?`<div class="cap" style="margin:2px 4px 0">${s.plant.capacity_mw?T('capacity')+' '+fmt(s.plant.capacity_mw)+' MW · ':''}${s.reservoir_mm3?T('reservoir')+' '+fmt(s.reservoir_mm3)+' Mm³ · ':''}${esc(s.plant.source)}: ${esc(s.plant.name)}${s.plant.volume_via?' ('+T('via')+')':''}${s.plant.members?'<br>'+s.plant.members.map(esc).join(' · '):''}</div>`:''}`;
+ if(r){x+=strip(r,1);
+  if(r.missing.length)x+=`<div class="note" style="margin:0 4px 10px">${ic('warn')}<span>${T('missing')}: ${r.missing.join(', ')}</span></div>`;
+  const sat=d.sat||{},sig=(h._sat||[]);
+  x+=`<h2><span>${T('satEv')}</span>${S.exercise?'<span class="tag ex">EX</span>':''}</h2><div class="group satcard">`+
+   (sig.length?sig.map(g=>`<div class="cell"><div class="rowh">${chip(g.src)}<span class="t">${esc(tx(META.labels.hazards[g.hazard]))}</span><span class="cap">${T('observed')} ${ago(g.date)} ${T('ago')}</span></div><div class="sec" style="margin-top:3px">${detText({...g,site_id:id})}</div></div>`).join(''):'')+
+   ((sat.s1||sat.s2||sat.s5p)?`<div class="cell">`+
+    (sat.s1?spark('Sentinel-1 · '+T('water').toLowerCase(),sat.s1.series,'water',sat.s1.water_ref,v=>(v*100).toFixed(0)+'%'):'')+
+    (sat.s2?spark('Sentinel-2 · '+T('water').toLowerCase(),sat.s2.series,'water',sat.s2.water_ref,v=>(v*100).toFixed(0)+'%')+spark('Sentinel-2 · NBR',sat.s2.series,'nbr',sat.s2.nbr_ref,v=>v.toFixed(2)):'')+
+    (sat.s2&&sat.s2.cloudy?`<div class="note">${ic('warn')}<span>Sentinel-2: ${T('cloudy')}</span></div>`:'')+
+    (sat.s5p?spark('Sentinel-5P · SO2',sat.s5p.series,'so2',sat.s5p.so2_ref,v=>v.toExponential(1)):'')+
+    `<div class="cap" style="margin-top:4px">┄ ${T('ref')}</div></div>`:`<div class="empty">${T('noSat')}</div>`)+
+   (d.hotspots.length?`<div class="cell">${chip('FIRMS')} <b class="num">${d.hotspots.length}</b> ${T('hotNear')} · ${lang==='bg'?'най-близо':'nearest'} ${Math.min(...d.hotspots.map(f=>f.km))} ${T('km')}</div>`:'')+
+   ((sat.scenes||[]).length?`<div class="cell">`+sat.scenes.map(c=>`<div class="rowh" style="padding:2px 0">${chip(c.mission==='SENTINEL-1'?'S1':'S2')}<span class="t sec">${ago(c.start)} ${T('ago')}${c.cloud!=null?' · '+Math.round(c.cloud)+'% ☁':''}</span></div><div class="log" style="margin-left:4px">${esc(c.name)}</div>`).join('')+'</div>':'')+
+   `<div class="cell"><div class="actions" style="margin:0"><button class="btn" onclick="api('POST','/api/site/${id}/satellite');setTimeout(()=>showSite('${id}'),1500)">${T('refresh')}</button>
+    <button class="btn" onclick="map.removeLayer(baseOsm);baseS2.addTo(map);map.flyTo([${s.lat},${s.lon}],13)">${T('imagery')}</button>
+    <a class="btn" style="text-decoration:none;display:inline-flex;align-items:center" href="${browserUrl(s.lat,s.lon)}" target="_blank" rel="noopener">${T('browser')} ↗</a></div></div></div>
+   <h2>${T('imgT')}</h2><div class="group satcard"><div class="cell" id="imgview"></div></div>`;
+  x+=`<h2>${T('hazards')}</h2><div class="group"><div class="cell"><div class="hgrid"><span></span><span class="cap" style="text-align:center">${T('now')}</span><span class="cap" style="text-align:center">24 ${T('h')}</span><span class="cap" style="text-align:center">72 ${T('h')}</span>`+
+   META.hazards.map(k=>{const z=['now','h24','h72'].reduce((a,b)=>h[k][b]>h[k][a]?b:a,'now'),sr=h[k][z]>.02&&h._src?h._src[k][z]:null;return `<span>${esc(tx(META.labels.hazards[k]))}${sr?' '+chip(sr):''}</span>`+['now','h24','h72'].map(z=>{const v=h[k][z],l=v>=.75?3:v>=.5?2:v>=.25?1:0;return `<b class="num" style="background:${l?`var(--t${l})`:'none'};${l?'':'color:var(--label2)'}">${v.toFixed(2)}</b>`}).join('')}).join('')+'</div>'+
+   (r.cascade?`<div class="sec" style="margin-top:8px">${T('cascade')}: ${esc(tx(siteOf(r.cascade.from).name))} (+${r.cascade.add})</div>`:'')+
+   (d.river?`<div class="sec num" style="margin-top:8px">GloFAS Q: ${d.river.q_now.toFixed(1)} → ${d.river.q72.toFixed(1)} m³/s (p95 ${d.river.q_p95.toFixed(1)})</div>`:'')+
+   `</div><div class="cell"><button class="btn" onclick="explain('${id}')">${T('explain')}</button><div id="explain" class="txt" aria-live="polite"></div></div></div>`}
+ if(d.history.length>1){const W=340,H=48,hs=d.history.slice(-120),p=k=>hs.map((v,i)=>`${(i/(hs.length-1)*W).toFixed(1)},${(H-2-v[k]/100*(H-4)).toFixed(1)}`).join(' ');
+  x+=`<h2>${T('hist')}</h2><div class="group"><div class="cell"><svg viewBox="0 0 ${W} ${H}" width="100%" height="${H}" role="img" aria-label="${T('hist')}"><polyline points="${p('fc')}" fill="none" stroke="var(--label2)" stroke-width="1.5" stroke-dasharray="3 3"/><polyline points="${p('now')}" fill="none" stroke="var(--label)" stroke-width="2"/></svg>
+   <div class="cap">— ${T('now')} &nbsp; ┄ ${tx(META.labels.horizons.h72)}</div></div></div>`}
+ x+=`<h2>${T('nearby')}</h2><div class="group">${d.ground.map(g=>gRow(g,0)).join('')||`<div class="empty">${T('none')}</div>`}
+  <div class="cell"><div class="actions" style="margin:0"><select id="g-type" aria-label="${T('ground')}">${Object.entries(META.ground_types).map(([k,t])=>`<option value="${k}">${esc(tx(t))} (${esc(t.unit)})</option>`).join('')}</select>
+  <input id="g-val" type="number" step="any" placeholder="${T('value')}" aria-label="${T('value')}" style="width:84px"><button class="btn" onclick="addReading('${id}')">${T('addReading')}</button></div></div></div>`;
+ x+=`<h2>${T('simulate')}</h2><div class="group"><div class="cell"><div class="actions" style="margin:0"><select id="d-hz" aria-label="${T('hazards')}">${META.hazards.map(k=>`<option value="${k}">${esc(tx(META.labels.hazards[k]))}</option>`).join('')}</select>
+  <select id="d-st" aria-label="${T('ex')}">${META.stages.map(k=>`<option value="${k}">${tx(UI.stage[k])}</option>`).join('')}</select></div>
+  <div class="actions"><button class="btn" onclick="whatif('${id}')">${T('whatif')}</button><button class="btn" onclick="api('POST','/api/scenario',{key:'custom',site_id:'${id}',hazard:$('d-hz').value,stage:$('d-st').value,radius_km:12})">${T('inject')}</button></div>
+  <div class="actions"><button class="btn des" onclick="arm(this,()=>api('POST','/api/crisis',{site_id:'${id}',hazard:$('d-hz').value}))">${T('manual')}</button></div></div><div id="whatif"></div></div>`;
+ el.innerHTML=x;$('main').classList.add('insp');
+ if(viewer.sid!==id)imgLayer.clearLayers();loadImages(id,viewer.sid===id&&viewer.prod?viewer.prod:(viewer.prod&&viewer.sid===null?viewer.prod:prodFor(id)));
+ setTimeout(()=>{map.invalidateSize();if(fly)map.flyTo([s.lat,s.lon],Math.max(map.getZoom(),10))},0)}
+async function explain(id){$('explain').style.marginTop='8px';$('explain').textContent=T('thinking');const r=await api('POST',`/api/site/${id}/explain`,{lang});$('explain').textContent=r?r.text+(r.ai?'':'\n'+T('rule')):'–'}
+async function whatif(id){const st=$('d-st').value,r=await api('POST','/api/casualty/whatif',{site_id:id,hazard:$('d-hz').value,lead_h:{forecast:72,imminent:24,occurring:0}[st]});
+ $('whatif').innerHTML=r&&r.supported?casBlock(r):`<div class="empty">${T('unsupported')}</div>`}
+async function addReading(id){const v=parseFloat($('g-val').value);if(isNaN(v))return;
+ await api('POST','/api/ground',{type:$('g-type').value,site_id:id,value:v,hazard:$('d-hz').value,source:'operator'});setTimeout(()=>showSite(id),900)}
+
+async function poll(){try{const r=await fetch('/api/state?after='+busSeq);S=await r.json();
+ S.bus.forEach(m=>{if(m.seq>busSeq){busLog.push(m);busSeq=m.seq}});busLog=busLog.slice(-200);
+ const f=document.activeElement,typing=f&&['INPUT','SELECT'].includes(f.tagName)&&f.closest('#content');
+ if(!typing&&Date.now()>armedUntil)render()}catch(e){$('status').textContent='offline: '+e}}
+(async()=>{META=await (await fetch('/api/meta')).json();
+ META.sites.forEach(s=>{markers[s.id]=LL.marker([s.lat,s.lon],{icon:LL.divIcon({className:'mk',html:glyph(0,0,12),iconSize:[12,12]}),keyboard:false}).bindTooltip('',{direction:'top',offset:[0,-8]}).on('click',()=>showSite(s.id)).addTo(map)});
+ document.documentElement.lang=lang;statics();await poll();setInterval(poll,2500);
+ matchMedia('(prefers-color-scheme:dark)').addEventListener('change',()=>render())})();
+</script>
+</body>
+</html>

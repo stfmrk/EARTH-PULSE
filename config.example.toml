@@ -1,0 +1,54 @@
+# Copy to config.toml (git-ignored) and put your keys there. run.sh does the copy on first start.
+# KRIZA configuration. Env overrides: KRIZA_MODE, OLLAMA_URL, OLLAMA_MODEL, CDSE_CLIENT_ID, CDSE_CLIENT_SECRET
+[general]
+mode = "live"            # live = real Copernicus/EMSC feeds | sim = synthetic offline feeds
+cycle_minutes = 30       # monitoring cycle; Open-Meteo free tier is ~10k calls/day
+cell_deg = 0.25          # sites are grouped into grid cells of this size for weather/air queries
+auto_declare = false     # true = red "now" risk declares a crisis without operator confirmation
+exercise_speed = 5       # exercise evacuations: simulated minutes per real second
+db = "data/kriza.db"
+
+[ollama]
+enabled = true
+url = "http://localhost:11434"
+model = "llama3.1:8b"
+timeout = 180
+
+[cdse]                   # Copernicus Data Space Ecosystem - https://dataspace.copernicus.eu
+catalogue = true         # Sentinel-1/2 scene search (no account needed)
+client_id = ""           # Sentinel Hub OAuth client (CDSE dashboard -> User settings). Enables:
+client_secret = ""       #   Sentinel-1 SAR water, Sentinel-2 NDWI water + NBR burn, Sentinel-5P SO2
+sweep_per_cycle = 2      # sites checked routinely per cycle (oldest first); each costs up to 3 requests of your CDSE quota
+sweep_sectors = "water,hydro,nuclear,gas_oil,thermal"
+wms_instance = ""        # optional: Sentinel Hub configuration ID -> imagery layers on the map
+wms_layers = ""          # layer IDs from that configuration, e.g. "TRUE_COLOR,NDWI"
+monthly_requests = 30000 # your monthly quota, as shown on the CDSE dashboard (Copernicus General user: 30 000)
+monthly_pu = 30000       # processing units per month (Copernicus General user: 30 000)
+budget_stop = 0.8        # routine sweep and image prefetch pause at this share; operator requests still run
+
+[imagery]                # Sentinel-1/2 images in the site panel (needs the [cdse] client above)
+max_cloud = 40           # skip Sentinel-2 scenes with more cloud than this (%)
+prefetch = true          # render an image for sites that turn orange/red, so it is ready when you open them
+
+[tracking]               # live GNSS (Galileo/GPS) positions of evacuation vehicles and teams
+simulate = true          # exercises: simulated buses drive the planned routes (never change the counts)
+stale_min = 10           # a vehicle with no fix for this long is shown as silent
+osmand_speed_unit = "knots"   # speed unit sent by Traccar Client / OsmAnd: knots | kmh | ms
+token = ""               # set a shared secret before exposing KRIZA to a network; devices then add ?token=...
+
+[firms]                  # NASA FIRMS active-fire hotspots (VIIRS/MODIS) - free key at firms.modaps.eosdis.nasa.gov/api/map_key
+map_key = ""
+source = "VIIRS_SNPP_NRT"
+
+[thresholds]
+yellow = 25
+orange = 50
+red = 75
+
+[ground]                 # in-situ feeds; anything else is pushed to POST /api/ground
+sensor_community = true  # citizen PM sensors (data.sensor.community)
+metar = true             # airport surface observations (aviationweather.gov)
+metar_ids = "LBSF,LBWN,LBBG,LBPD,LBGO"
+
+[population]
+elderly_share = 0.24     # placeholder share of 65+; override per town with "elderly" in data/settlements.json (NSI data)

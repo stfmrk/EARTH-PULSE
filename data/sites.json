@@ -1,0 +1,1774 @@
+[
+{
+"id": "s001",
+"sector": "agri",
+"name": {
+"bg": "ГКПП „Капитан Андреево“ – сграда № 43",
+"en": "Kapitan Andreevo BCP – building 43"
+},
+"lat": 41.717,
+"lon": 26.317,
+"geo": "approx"
+},
+{
+"id": "s002",
+"sector": "agri",
+"name": {
+"bg": "ГКПП „Капитан Андреево“ – сграда № 62",
+"en": "Kapitan Andreevo BCP – building 62"
+},
+"lat": 41.718,
+"lon": 26.319,
+"geo": "approx"
+},
+{
+"id": "s003",
+"sector": "water",
+"name": {
+"bg": "Язовир „Искър“",
+"en": "Iskar Dam"
+},
+"lat": 42.45,
+"lon": 23.58,
+"geo": "approx",
+"reservoir_mm3": 655.3,
+"plant": {
+"source": "JRC hydro DB",
+"record": "H2478",
+"name": "Pasarel Hydro Power Station",
+"volume_via": "Pasarel Hydro Power Station"
+}
+},
+{
+"id": "s004",
+"sector": "water",
+"name": {
+"bg": "Язовир „Кърджали“",
+"en": "Kardzhali Dam"
+},
+"lat": 41.63253,
+"lon": 25.33801,
+"geo": "verified",
+"reservoir_mm3": 540.0,
+"plant": {
+"source": "JRC hydro DB",
+"record": "H486",
+"name": "Hpp_kardzhali",
+"volume_via": null
+}
+},
+{
+"id": "s005",
+"sector": "water",
+"name": {
+"bg": "Язовир „Студена“",
+"en": "Studena Dam"
+},
+"lat": 42.53,
+"lon": 23.13,
+"geo": "approx"
+},
+{
+"id": "s006",
+"sector": "water",
+"name": {
+"bg": "Язовир „Ивайловград“",
+"en": "Ivaylovgrad Dam"
+},
+"lat": 41.584,
+"lon": 26.108,
+"geo": "verified",
+"reservoir_mm3": 156.7,
+"plant": {
+"source": "JRC hydro DB",
+"record": "H496",
+"name": "HPP_IVAILOVGRAD 1/2/3 - Ivaylovgrad Hydroelectric Power Plant Bulgaria",
+"volume_via": null
+}
+},
+{
+"id": "s007",
+"sector": "water",
+"name": {
+"bg": "Язовир „Асеновец“",
+"en": "Asenovets Dam"
+},
+"lat": 42.74,
+"lon": 26.26,
+"geo": "approx"
+},
+{
+"id": "s008",
+"sector": "water",
+"name": {
+"bg": "Язовир „Огоста“",
+"en": "Ogosta Dam"
+},
+"lat": 43.38,
+"lon": 23.19,
+"geo": "approx"
+},
+{
+"id": "s009",
+"sector": "water",
+"name": {
+"bg": "Язовир „Панчарево“",
+"en": "Pancharevo Dam"
+},
+"lat": 42.59,
+"lon": 23.41,
+"geo": "approx"
+},
+{
+"id": "s010",
+"sector": "water",
+"name": {
+"bg": "Язовир „Христо Смирненски“",
+"en": "Hristo Smirnenski Dam"
+},
+"lat": 42.82,
+"lon": 25.28,
+"geo": "approx"
+},
+{
+"id": "s011",
+"sector": "water",
+"name": {
+"bg": "Язовир „Батак“",
+"en": "Batak Dam"
+},
+"lat": 42.0,
+"lon": 24.18,
+"geo": "approx"
+},
+{
+"id": "s012",
+"sector": "water",
+"name": {
+"bg": "Язовир „Арда“",
+"en": "Arda Dam"
+},
+"lat": 41.6,
+"lon": 25.05,
+"geo": "unverified"
+},
+{
+"id": "s013",
+"sector": "water",
+"name": {
+"bg": "Язовир „Цонево“",
+"en": "Tsonevo Dam"
+},
+"lat": 43.03,
+"lon": 27.42,
+"geo": "approx"
+},
+{
+"id": "s014",
+"sector": "water",
+"name": {
+"bg": "Язовир „Йовковци“",
+"en": "Yovkovtsi Dam"
+},
+"lat": 42.92,
+"lon": 25.82,
+"geo": "approx"
+},
+{
+"id": "s015",
+"sector": "water",
+"name": {
+"bg": "Язовир „Камчия“",
+"en": "Kamchia Dam"
+},
+"lat": 42.87,
+"lon": 26.98,
+"geo": "approx"
+},
+{
+"id": "s016",
+"sector": "water",
+"name": {
+"bg": "Язовир „Боровица“",
+"en": "Borovitsa Dam"
+},
+"lat": 41.7,
+"lon": 25.23,
+"geo": "approx"
+},
+{
+"id": "s017",
+"sector": "water",
+"name": {
+"bg": "Язовир „Ясна поляна“",
+"en": "Yasna Polyana Dam"
+},
+"lat": 42.25,
+"lon": 27.6,
+"geo": "approx"
+},
+{
+"id": "s018",
+"sector": "water",
+"name": {
+"bg": "Язовир „Среченска бара“",
+"en": "Srechenska Bara Dam"
+},
+"lat": 43.26,
+"lon": 23.18,
+"geo": "approx"
+},
+{
+"id": "s019",
+"sector": "water",
+"name": {
+"bg": "Язовир „Бели Искър“",
+"en": "Beli Iskar Dam"
+},
+"lat": 42.1373,
+"lon": 23.5691,
+"geo": "verified",
+"reservoir_mm3": 15.1,
+"plant": {
+"source": "JRC hydro DB",
+"record": "H1118",
+"name": "Beli Iskar + Mala Tsarkva + Simeonovo HPP",
+"volume_via": null
+}
+},
+{
+"id": "s020",
+"sector": "water",
+"name": {
+"bg": "Язовир „Тича“",
+"en": "Ticha Dam"
+},
+"lat": 43.08,
+"lon": 26.78,
+"geo": "approx"
+},
+{
+"id": "s021",
+"sector": "health",
+"name": {
+"bg": "УМБАЛСМ „Н. И. Пирогов“",
+"en": "Pirogov Emergency Hospital"
+},
+"lat": 42.69,
+"lon": 23.307,
+"geo": "approx"
+},
+{
+"id": "s022",
+"sector": "health",
+"name": {
+"bg": "Болница „Лозенец“",
+"en": "Lozenets Hospital"
+},
+"lat": 42.667,
+"lon": 23.32,
+"geo": "approx"
+},
+{
+"id": "s023",
+"sector": "defense",
+"name": {
+"bg": "ВМЗ – Сопот",
+"en": "VMZ – Sopot"
+},
+"lat": 42.65,
+"lon": 24.75,
+"geo": "approx"
+},
+{
+"id": "s024",
+"sector": "defense",
+"name": {
+"bg": "„Арсенал“ – Казанлък",
+"en": "Arsenal – Kazanlak"
+},
+"lat": 42.62,
+"lon": 25.39,
+"geo": "approx"
+},
+{
+"id": "s025",
+"sector": "defense",
+"name": {
+"bg": "„Дунарит“ – Русе",
+"en": "Dunarit – Ruse"
+},
+"lat": 43.84,
+"lon": 25.99,
+"geo": "approx"
+},
+{
+"id": "s026",
+"sector": "defense",
+"name": {
+"bg": "„ЕМКО“ – София",
+"en": "EMCO – Sofia"
+},
+"lat": 42.7,
+"lon": 23.32,
+"geo": "unverified"
+},
+{
+"id": "s027",
+"sector": "defense",
+"name": {
+"bg": "„Оптикс“ – София",
+"en": "Optix – Sofia"
+},
+"lat": 42.7,
+"lon": 23.33,
+"geo": "unverified"
+},
+{
+"id": "s028",
+"sector": "defense",
+"name": {
+"bg": "„Оптикоелектрон Груп“ – Панагюрище",
+"en": "Opticoelectron Group – Panagyurishte"
+},
+"lat": 42.5,
+"lon": 24.18,
+"geo": "approx"
+},
+{
+"id": "s029",
+"sector": "defense",
+"name": {
+"bg": "„Авионамс“ – Пловдив",
+"en": "Avionams – Plovdiv"
+},
+"lat": 42.07,
+"lon": 24.85,
+"geo": "approx"
+},
+{
+"id": "s030",
+"sector": "defense",
+"name": {
+"bg": "„Аркус“ – Лясковец",
+"en": "Arcus – Lyaskovets"
+},
+"lat": 43.11,
+"lon": 25.72,
+"geo": "approx"
+},
+{
+"id": "s031",
+"sector": "defense",
+"name": {
+"bg": "„Самел-90“ – Самоков",
+"en": "Samel-90 – Samokov"
+},
+"lat": 42.34,
+"lon": 23.55,
+"geo": "approx"
+},
+{
+"id": "s032",
+"sector": "defense",
+"name": {
+"bg": "„Еловица 1895“ – Габрово",
+"en": "Elovitsa 1895 – Gabrovo"
+},
+"lat": 42.87,
+"lon": 25.32,
+"geo": "approx"
+},
+{
+"id": "s033",
+"sector": "defense",
+"name": {
+"bg": "„Черно море“ – Варна",
+"en": "Cherno More – Varna"
+},
+"lat": 43.21,
+"lon": 27.91,
+"geo": "approx"
+},
+{
+"id": "s034",
+"sector": "defense",
+"name": {
+"bg": "„Ахелой ОПМ“",
+"en": "Aheloy OPM"
+},
+"lat": 42.65,
+"lon": 27.65,
+"geo": "approx"
+},
+{
+"id": "s035",
+"sector": "defense",
+"name": {
+"bg": "„Караш Инвест“",
+"en": "Karash Invest"
+},
+"lat": 42.7,
+"lon": 23.32,
+"geo": "unverified"
+},
+{
+"id": "s036",
+"sector": "nuclear",
+"name": {
+"bg": "АЕЦ „Козлодуй“",
+"en": "Kozloduy NPP"
+},
+"lat": 43.7438,
+"lon": 23.7723,
+"geo": "verified",
+"plant": {
+"source": "WRI GPPD",
+"record": "WRI1008053",
+"name": "KOZLODUY",
+"capacity_mw": 2000
+}
+},
+{
+"id": "s037",
+"sector": "nuclear",
+"name": {
+"bg": "Площадка АЕЦ „Белене“",
+"en": "Belene NPP site"
+},
+"lat": 43.62,
+"lon": 25.19,
+"geo": "approx"
+},
+{
+"id": "s038",
+"sector": "nuclear",
+"name": {
+"bg": "ДП „Радиоактивни отпадъци“ – Козлодуй",
+"en": "SE Radioactive Waste – Kozloduy"
+},
+"lat": 43.748,
+"lon": 23.768,
+"geo": "approx"
+},
+{
+"id": "s039",
+"sector": "nuclear",
+"name": {
+"bg": "Обекти за извеждане от експлоатация – Козлодуй",
+"en": "Decommissioning facilities – Kozloduy"
+},
+"lat": 43.744,
+"lon": 23.774,
+"geo": "approx"
+},
+{
+"id": "s040",
+"sector": "nuclear",
+"name": {
+"bg": "Постоянно хранилище за радиоактивни отпадъци – Нови хан",
+"en": "Permanent RAW repository – Novi Han"
+},
+"lat": 42.6,
+"lon": 23.6,
+"geo": "approx"
+},
+{
+"id": "s041",
+"sector": "nuclear",
+"name": {
+"bg": "Национално хранилище за радиоактивни отпадъци – Козлодуй",
+"en": "National RAW disposal facility – Kozloduy"
+},
+"lat": 43.75,
+"lon": 23.74,
+"geo": "approx"
+},
+{
+"id": "s042",
+"sector": "thermal",
+"name": {
+"bg": "Комплекс „Марица изток“",
+"en": "Maritsa Iztok Complex"
+},
+"lat": 42.25,
+"lon": 26.0,
+"geo": "approx"
+},
+{
+"id": "s043",
+"sector": "thermal",
+"name": {
+"bg": "Мини „Марица изток“",
+"en": "Maritsa Iztok Mines"
+},
+"lat": 42.29,
+"lon": 25.93,
+"geo": "approx"
+},
+{
+"id": "s044",
+"sector": "thermal",
+"name": {
+"bg": "Рудник „Трояново-1“",
+"en": "Troyanovo-1 Mine"
+},
+"lat": 42.2,
+"lon": 25.95,
+"geo": "approx"
+},
+{
+"id": "s045",
+"sector": "thermal",
+"name": {
+"bg": "Рудник „Трояново-север“",
+"en": "Troyanovo-North Mine"
+},
+"lat": 42.33,
+"lon": 26.0,
+"geo": "approx"
+},
+{
+"id": "s046",
+"sector": "thermal",
+"name": {
+"bg": "Рудник „Трояново-3“",
+"en": "Troyanovo-3 Mine"
+},
+"lat": 42.15,
+"lon": 26.02,
+"geo": "approx"
+},
+{
+"id": "s047",
+"sector": "thermal",
+"name": {
+"bg": "ТЕЦ „Марица изток 2“",
+"en": "TPP Maritsa Iztok 2"
+},
+"lat": 42.2541,
+"lon": 26.134,
+"geo": "verified",
+"plant": {
+"source": "WRI GPPD",
+"record": "WRI1008060",
+"name": "Maritsa Itzok-2 power station",
+"capacity_mw": 1602
+}
+},
+{
+"id": "s048",
+"sector": "thermal",
+"name": {
+"bg": "ТЕЦ „КонтурГлобал Марица изток 3“",
+"en": "TPP ContourGlobal Maritsa Iztok 3"
+},
+"lat": 42.145,
+"lon": 26.0025,
+"geo": "verified",
+"plant": {
+"source": "WRI GPPD",
+"record": "WRI1008061",
+"name": "Maritsa Itzok-3 power station",
+"capacity_mw": 908
+}
+},
+{
+"id": "s049",
+"sector": "thermal",
+"name": {
+"bg": "ТЕЦ „ЕЙ И ЕС – Гълъбово“",
+"en": "TPP AES Galabovo"
+},
+"lat": 42.1573,
+"lon": 25.9084,
+"geo": "verified",
+"plant": {
+"source": "WRI GPPD",
+"record": "WRI1075858",
+"name": "AES Galabovo",
+"capacity_mw": 670
+}
+},
+{
+"id": "s050",
+"sector": "thermal",
+"name": {
+"bg": "„Брикел“",
+"en": "Brikel"
+},
+"lat": 42.1551,
+"lon": 25.9072,
+"geo": "verified",
+"plant": {
+"source": "WRI GPPD",
+"record": "WRI1008041",
+"name": "Brikel power station",
+"capacity_mw": 240
+}
+},
+{
+"id": "s051",
+"sector": "thermal",
+"name": {
+"bg": "ТЕЦ „Варна“",
+"en": "TPP Varna"
+},
+"lat": 43.19,
+"lon": 27.76,
+"geo": "approx"
+},
+{
+"id": "s052",
+"sector": "thermal",
+"name": {
+"bg": "ТЕЦ „Бобов дол“",
+"en": "TPP Bobov Dol"
+},
+"lat": 42.2855,
+"lon": 23.0342,
+"geo": "verified",
+"plant": {
+"source": "WRI GPPD",
+"record": "WRI1008057",
+"name": "Bobov Dol power station",
+"capacity_mw": 630
+}
+},
+{
+"id": "s053",
+"sector": "thermal",
+"name": {
+"bg": "ТЕЦ „София“",
+"en": "TPP Sofia"
+},
+"lat": 42.72,
+"lon": 23.31,
+"geo": "approx"
+},
+{
+"id": "s054",
+"sector": "thermal",
+"name": {
+"bg": "ТЕЦ „София изток“",
+"en": "TPP Sofia Iztok"
+},
+"lat": 42.67,
+"lon": 23.4,
+"geo": "approx"
+},
+{
+"id": "s055",
+"sector": "hydro",
+"name": {
+"bg": "Каскада „Белмекен – Сестримо – Чаира“",
+"en": "Belmeken–Sestrimo–Chaira Cascade"
+},
+"lat": 42.159,
+"lon": 23.871,
+"geo": "verified",
+"plant": {
+"source": "JRC hydro DB",
+"record": "H26",
+"name": "PSHPP_CHAIRA_GP1 - Chaira Pumped Storage Hydroelectric Power Plant Bulgaria",
+"capacity_mw": 1599,
+"members": [
+"PSHPP_CHAIRA_GP1 - Chaira Pumped Storage Hydroelectric Power Plant Bulgaria",
+"PSHPP_BELMEKEN_1 - Belmeken Pumped Storage Hydroelectric Power Plant Bulgaria",
+"HPP_SESTRIMO - Sestrimo Hydroelectric Power Plant Bulgaria",
+"HPP_MOMINA_KLISU - Momina Klisura Hydroelectric Power Station Bulgaria"
+]
+}
+},
+{
+"id": "s056",
+"sector": "hydro",
+"name": {
+"bg": "Каскада „Доспат – Въча“",
+"en": "Dospat–Vacha Cascade"
+},
+"lat": 41.9404,
+"lon": 24.27,
+"geo": "verified",
+"plant": {
+"source": "JRC hydro DB",
+"record": "H313",
+"name": "Orphey Orfeus bulgeria HPP_ORFEUS_PUMP - Orfeus Pumped Storage Hydroelectric Power Plant Bulgeria",
+"capacity_mw": 495,
+"members": [
+"Orphey Orfeus bulgeria HPP_ORFEUS_PUMP - Orfeus Pumped Storage Hydroelectric Power Plant Bulgeria",
+"Teshel Teshel Hydroelectric Power Plant Bulgaria - Teshel Hydroelectric Power Plant Bulgaria",
+"Devin Devin Hydroelectric Power Plant Bulgaria - Devin Hydroelectric Power Plant Bulgaria",
+"HPP Tsankov kamak",
+"Krichim + Vacha I + Vacha II Hydro Power Plant"
+]
+}
+},
+{
+"id": "s057",
+"sector": "hydro",
+"name": {
+"bg": "Каскада „Баташки водносилов път“",
+"en": "Batak Hydropower Cascade"
+},
+"lat": 42.0135,
+"lon": 24.2579,
+"geo": "verified",
+"plant": {
+"source": "JRC hydro DB",
+"record": "H406",
+"name": "Peshtera HPP_PESHTERA - Peshtera Hydroelectric Power Plant Bulgaria",
+"capacity_mw": 241,
+"members": [
+"Peshtera HPP_PESHTERA - Peshtera Hydroelectric Power Plant Bulgaria",
+"Aleko Aleko Hydroelectric Power Plant Bulgaria - Aleko Hydroelectric Power Plant Bulgaria",
+"Batak Batak Hydroelectric Power Plant Bulgaria - Batak Hydroelectric Power Plant Bulgaria"
+]
+}
+},
+{
+"id": "s058",
+"sector": "hydro",
+"name": {
+"bg": "Каскада „Долна Арда“",
+"en": "Dolna Arda Cascade"
+},
+"lat": 41.61227,
+"lon": 25.64052,
+"geo": "verified",
+"plant": {
+"source": "JRC hydro DB",
+"record": "H610",
+"name": "Studen kladenets Studen Kladenets Hydroelectric Power Plant Bulgaria - Studen Kladenets Hydroelectric Power Plant Bulgaria",
+"capacity_mw": 311,
+"members": [
+"Studen kladenets Studen Kladenets Hydroelectric Power Plant Bulgaria - Studen Kladenets Hydroelectric Power Plant Bulgaria",
+"Hpp_kardzhali",
+"HPP_IVAILOVGRAD 1/2/3 - Ivaylovgrad Hydroelectric Power Plant Bulgaria"
+]
+}
+},
+{
+"id": "s059",
+"sector": "grid",
+"name": {
+"bg": "Централно диспечерско управление на ЕСО",
+"en": "ESO Central Dispatch Centre"
+},
+"lat": 42.7,
+"lon": 23.3,
+"geo": "unverified"
+},
+{
+"id": "s060",
+"sector": "grid",
+"name": {
+"bg": "ТДУ на ЕСО – София",
+"en": "ESO Territorial Dispatch – Sofia"
+},
+"lat": 42.71,
+"lon": 23.29,
+"geo": "unverified"
+},
+{
+"id": "s061",
+"sector": "grid",
+"name": {
+"bg": "ТДУ на ЕСО – Пловдив",
+"en": "ESO Territorial Dispatch – Plovdiv"
+},
+"lat": 42.14,
+"lon": 24.75,
+"geo": "unverified"
+},
+{
+"id": "s062",
+"sector": "grid",
+"name": {
+"bg": "ТДУ на ЕСО – Варна",
+"en": "ESO Territorial Dispatch – Varna"
+},
+"lat": 43.21,
+"lon": 27.91,
+"geo": "unverified"
+},
+{
+"id": "s063",
+"sector": "grid",
+"name": {
+"bg": "ТДУ на ЕСО – Плевен",
+"en": "ESO Territorial Dispatch – Pleven"
+},
+"lat": 43.41,
+"lon": 24.62,
+"geo": "unverified"
+},
+{
+"id": "s064",
+"sector": "grid",
+"name": {
+"bg": "Подстанция „Добруджа“",
+"en": "Dobrudzha Substation"
+},
+"lat": 43.36,
+"lon": 27.6,
+"geo": "unverified"
+},
+{
+"id": "s065",
+"sector": "grid",
+"name": {
+"bg": "Подстанция „София запад“",
+"en": "Sofia West Substation"
+},
+"lat": 42.78,
+"lon": 23.2,
+"geo": "approx"
+},
+{
+"id": "s066",
+"sector": "grid",
+"name": {
+"bg": "Подстанция „Варна“",
+"en": "Varna Substation"
+},
+"lat": 43.24,
+"lon": 27.8,
+"geo": "approx"
+},
+{
+"id": "s067",
+"sector": "grid",
+"name": {
+"bg": "Подстанция „Червена могила“",
+"en": "Chervena Mogila Substation"
+},
+"lat": 42.55,
+"lon": 22.95,
+"geo": "approx"
+},
+{
+"id": "s068",
+"sector": "grid",
+"name": {
+"bg": "Подстанция „Благоевград“",
+"en": "Blagoevgrad Substation"
+},
+"lat": 42.02,
+"lon": 23.1,
+"geo": "approx"
+},
+{
+"id": "s069",
+"sector": "grid",
+"name": {
+"bg": "ОРУ „Марица изток 3“",
+"en": "Maritsa Iztok 3 Switchyard"
+},
+"lat": 42.146,
+"lon": 26.006,
+"geo": "approx"
+},
+{
+"id": "s070",
+"sector": "grid",
+"name": {
+"bg": "Електропроводи „Алабак“ и „Крива река“",
+"en": "Alabak and Kriva Reka power lines"
+},
+"lat": 42.2,
+"lon": 24.3,
+"geo": "unverified"
+},
+{
+"id": "s071",
+"sector": "grid",
+"name": {
+"bg": "Подстанция „София Център“",
+"en": "Sofia Centre Substation"
+},
+"lat": 42.695,
+"lon": 23.325,
+"geo": "approx"
+},
+{
+"id": "s072",
+"sector": "grid",
+"name": {
+"bg": "Кабелни линии „Левски“, „Дондуков“ и „Руски“",
+"en": "Levski, Dondukov and Ruski cable lines"
+},
+"lat": 42.696,
+"lon": 23.33,
+"geo": "approx"
+},
+{
+"id": "s073",
+"sector": "gas_oil",
+"name": {
+"bg": "„Булгартрансгаз“ – централно управление",
+"en": "Bulgartransgaz – headquarters"
+},
+"lat": 42.69,
+"lon": 23.26,
+"geo": "approx"
+},
+{
+"id": "s074",
+"sector": "gas_oil",
+"name": {
+"bg": "ПГХ „Чирен“",
+"en": "Chiren Underground Gas Storage"
+},
+"lat": 43.33,
+"lon": 23.57,
+"geo": "approx"
+},
+{
+"id": "s075",
+"sector": "gas_oil",
+"name": {
+"bg": "КС „Кардам 1 и 2“",
+"en": "Kardam 1 & 2 Compressor Station"
+},
+"lat": 43.75,
+"lon": 28.1,
+"geo": "approx"
+},
+{
+"id": "s076",
+"sector": "gas_oil",
+"name": {
+"bg": "КС „Вълчи дол“",
+"en": "Valchi Dol Compressor Station"
+},
+"lat": 43.4,
+"lon": 27.55,
+"geo": "approx"
+},
+{
+"id": "s077",
+"sector": "gas_oil",
+"name": {
+"bg": "КС „Провадия“",
+"en": "Provadia Compressor Station"
+},
+"lat": 43.18,
+"lon": 27.44,
+"geo": "approx"
+},
+{
+"id": "s078",
+"sector": "gas_oil",
+"name": {
+"bg": "КС „Ихтиман“",
+"en": "Ihtiman Compressor Station"
+},
+"lat": 42.43,
+"lon": 23.82,
+"geo": "approx"
+},
+{
+"id": "s079",
+"sector": "gas_oil",
+"name": {
+"bg": "КС „Петрич“",
+"en": "Petrich Compressor Station"
+},
+"lat": 41.4,
+"lon": 23.21,
+"geo": "approx"
+},
+{
+"id": "s080",
+"sector": "gas_oil",
+"name": {
+"bg": "КС „Странджа“",
+"en": "Strandzha Compressor Station"
+},
+"lat": 42.25,
+"lon": 27.05,
+"geo": "unverified"
+},
+{
+"id": "s081",
+"sector": "gas_oil",
+"name": {
+"bg": "КС „Лозенец“",
+"en": "Lozenets Compressor Station"
+},
+"lat": 42.55,
+"lon": 26.75,
+"geo": "unverified"
+},
+{
+"id": "s082",
+"sector": "gas_oil",
+"name": {
+"bg": "КС „Полски Сеновец“",
+"en": "Polski Senovets Compressor Station"
+},
+"lat": 43.25,
+"lon": 25.65,
+"geo": "approx"
+},
+{
+"id": "s083",
+"sector": "gas_oil",
+"name": {
+"bg": "КС „Расово“",
+"en": "Rasovo Compressor Station"
+},
+"lat": 43.68,
+"lon": 23.25,
+"geo": "approx"
+},
+{
+"id": "s084",
+"sector": "gas_oil",
+"name": {
+"bg": "КС „Нова Провадия“",
+"en": "Nova Provadia Compressor Station"
+},
+"lat": 43.17,
+"lon": 27.46,
+"geo": "approx"
+},
+{
+"id": "s085",
+"sector": "gas_oil",
+"name": {
+"bg": "ГРС Девня",
+"en": "Devnya Gas Distribution Station"
+},
+"lat": 43.22,
+"lon": 27.57,
+"geo": "approx"
+},
+{
+"id": "s086",
+"sector": "gas_oil",
+"name": {
+"bg": "ГРС Варна",
+"en": "Varna Gas Distribution Station"
+},
+"lat": 43.22,
+"lon": 27.88,
+"geo": "approx"
+},
+{
+"id": "s087",
+"sector": "gas_oil",
+"name": {
+"bg": "ГРС Шумен",
+"en": "Shumen Gas Distribution Station"
+},
+"lat": 43.27,
+"lon": 26.92,
+"geo": "approx"
+},
+{
+"id": "s088",
+"sector": "gas_oil",
+"name": {
+"bg": "ГРС Русе",
+"en": "Ruse Gas Distribution Station"
+},
+"lat": 43.83,
+"lon": 25.97,
+"geo": "approx"
+},
+{
+"id": "s089",
+"sector": "gas_oil",
+"name": {
+"bg": "ГРС Плевен",
+"en": "Pleven Gas Distribution Station"
+},
+"lat": 43.41,
+"lon": 24.62,
+"geo": "approx"
+},
+{
+"id": "s090",
+"sector": "gas_oil",
+"name": {
+"bg": "ГРС София",
+"en": "Sofia Gas Distribution Station"
+},
+"lat": 42.72,
+"lon": 23.35,
+"geo": "approx"
+},
+{
+"id": "s091",
+"sector": "gas_oil",
+"name": {
+"bg": "ГРС Перник",
+"en": "Pernik Gas Distribution Station"
+},
+"lat": 42.6,
+"lon": 23.03,
+"geo": "approx"
+},
+{
+"id": "s092",
+"sector": "gas_oil",
+"name": {
+"bg": "ГРС Враца",
+"en": "Vratsa Gas Distribution Station"
+},
+"lat": 43.21,
+"lon": 23.55,
+"geo": "approx"
+},
+{
+"id": "s093",
+"sector": "gas_oil",
+"name": {
+"bg": "ГРС Бургас",
+"en": "Burgas Gas Distribution Station"
+},
+"lat": 42.52,
+"lon": 27.44,
+"geo": "approx"
+},
+{
+"id": "s094",
+"sector": "gas_oil",
+"name": {
+"bg": "ГРС Димитровград",
+"en": "Dimitrovgrad Gas Distribution Station"
+},
+"lat": 42.06,
+"lon": 25.59,
+"geo": "approx"
+},
+{
+"id": "s095",
+"sector": "gas_oil",
+"name": {
+"bg": "ГРС Пловдив",
+"en": "Plovdiv Gas Distribution Station"
+},
+"lat": 42.16,
+"lon": 24.76,
+"geo": "approx"
+},
+{
+"id": "s096",
+"sector": "gas_oil",
+"name": {
+"bg": "„Ай Си Джи Би“ – диспечерски център",
+"en": "ICGB – dispatch centre"
+},
+"lat": 41.93,
+"lon": 25.55,
+"geo": "unverified"
+},
+{
+"id": "s097",
+"sector": "gas_oil",
+"name": {
+"bg": "„Лукойл – България“ – централно управление",
+"en": "Lukoil Bulgaria – headquarters"
+},
+"lat": 42.66,
+"lon": 23.38,
+"geo": "unverified"
+},
+{
+"id": "s098",
+"sector": "gas_oil",
+"name": {
+"bg": "„Лукойл Нефтохим Бургас“",
+"en": "Lukoil Neftohim Burgas"
+},
+"lat": 42.53,
+"lon": 27.33,
+"geo": "approx"
+},
+{
+"id": "s099",
+"sector": "gas_oil",
+"name": {
+"bg": "Обекти 0203 и 0203а",
+"en": "Sites 0203 and 0203a"
+},
+"lat": 42.53,
+"lon": 27.34,
+"geo": "unverified"
+},
+{
+"id": "s100",
+"sector": "gas_oil",
+"name": {
+"bg": "„Лукойл Ейвиейшън България“",
+"en": "Lukoil Aviation Bulgaria"
+},
+"lat": 42.69,
+"lon": 23.4,
+"geo": "unverified"
+},
+{
+"id": "s101",
+"sector": "gas_oil",
+"name": {
+"bg": "„Лукойл – България Бункер“",
+"en": "Lukoil Bulgaria Bunker"
+},
+"lat": 42.49,
+"lon": 27.47,
+"geo": "unverified"
+},
+{
+"id": "s102",
+"sector": "rail",
+"name": {
+"bg": "„Метрополитен“ – София",
+"en": "Sofia Metro"
+},
+"lat": 42.698,
+"lon": 23.322,
+"geo": "approx"
+},
+{
+"id": "s103",
+"sector": "rail",
+"name": {
+"bg": "Железопътен възел София",
+"en": "Sofia railway junction"
+},
+"lat": 42.712,
+"lon": 23.321,
+"geo": "approx"
+},
+{
+"id": "s104",
+"sector": "rail",
+"name": {
+"bg": "Железопътен възел Пловдив",
+"en": "Plovdiv railway junction"
+},
+"lat": 42.134,
+"lon": 24.741,
+"geo": "approx"
+},
+{
+"id": "s105",
+"sector": "rail",
+"name": {
+"bg": "Железопътен възел Горна Оряховица",
+"en": "Gorna Oryahovitsa railway junction"
+},
+"lat": 43.13,
+"lon": 25.69,
+"geo": "approx"
+},
+{
+"id": "s106",
+"sector": "rail",
+"name": {
+"bg": "Железопътен възел Варна",
+"en": "Varna railway junction"
+},
+"lat": 43.198,
+"lon": 27.912,
+"geo": "approx"
+},
+{
+"id": "s107",
+"sector": "rail",
+"name": {
+"bg": "Железопътен възел Русе",
+"en": "Ruse railway junction"
+},
+"lat": 43.83,
+"lon": 25.96,
+"geo": "approx"
+},
+{
+"id": "s108",
+"sector": "air",
+"name": {
+"bg": "ДП „Ръководство на въздушното движение“",
+"en": "BULATSA (Air Traffic Services Authority)"
+},
+"lat": 42.68,
+"lon": 23.4,
+"geo": "approx"
+},
+{
+"id": "s109",
+"sector": "air",
+"name": {
+"bg": "Летище София",
+"en": "Sofia Airport"
+},
+"lat": 42.695,
+"lon": 23.406,
+"geo": "approx"
+},
+{
+"id": "s110",
+"sector": "air",
+"name": {
+"bg": "Летище Варна",
+"en": "Varna Airport"
+},
+"lat": 43.232,
+"lon": 27.825,
+"geo": "approx"
+},
+{
+"id": "s111",
+"sector": "air",
+"name": {
+"bg": "Летище Бургас",
+"en": "Burgas Airport"
+},
+"lat": 42.57,
+"lon": 27.515,
+"geo": "approx"
+},
+{
+"id": "s112",
+"sector": "air",
+"name": {
+"bg": "Летище Пловдив",
+"en": "Plovdiv Airport"
+},
+"lat": 42.068,
+"lon": 24.851,
+"geo": "approx"
+},
+{
+"id": "s113",
+"sector": "air",
+"name": {
+"bg": "Летище Горна Оряховица",
+"en": "Gorna Oryahovitsa Airport"
+},
+"lat": 43.151,
+"lon": 25.713,
+"geo": "approx"
+},
+{
+"id": "s114",
+"sector": "air",
+"name": {
+"bg": "Летище Балчик",
+"en": "Balchik Airport"
+},
+"lat": 43.424,
+"lon": 28.181,
+"geo": "approx"
+},
+{
+"id": "s115",
+"sector": "port",
+"name": {
+"bg": "Пристанище Варна",
+"en": "Port of Varna"
+},
+"lat": 43.195,
+"lon": 27.91,
+"geo": "approx"
+},
+{
+"id": "s116",
+"sector": "port",
+"name": {
+"bg": "Пристанище Бургас",
+"en": "Port of Burgas"
+},
+"lat": 42.49,
+"lon": 27.47,
+"geo": "approx"
+},
+{
+"id": "s117",
+"sector": "port",
+"name": {
+"bg": "Терминал „Росенец“",
+"en": "Rosenets Terminal"
+},
+"lat": 42.45,
+"lon": 27.53,
+"geo": "approx"
+},
+{
+"id": "s118",
+"sector": "port",
+"name": {
+"bg": "Пристанище Видин",
+"en": "Port of Vidin"
+},
+"lat": 43.98,
+"lon": 22.88,
+"geo": "approx"
+},
+{
+"id": "s119",
+"sector": "port",
+"name": {
+"bg": "Пристанище Русе",
+"en": "Port of Ruse"
+},
+"lat": 43.855,
+"lon": 25.955,
+"geo": "approx"
+},
+{
+"id": "s120",
+"sector": "port",
+"name": {
+"bg": "Пристанище Лом",
+"en": "Port of Lom"
+},
+"lat": 43.83,
+"lon": 23.24,
+"geo": "approx"
+},
+{
+"id": "s121",
+"sector": "road",
+"name": {
+"bg": "Национално тол управление към АПИ",
+"en": "National Toll Administration (RIA)"
+},
+"lat": 42.69,
+"lon": 23.3,
+"geo": "unverified"
+},
+{
+"id": "s122",
+"sector": "telecom",
+"name": {
+"bg": "„Виваком България“",
+"en": "Vivacom Bulgaria"
+},
+"lat": 42.66,
+"lon": 23.38,
+"geo": "unverified"
+},
+{
+"id": "s123",
+"sector": "telecom",
+"name": {
+"bg": "„Юнайтед Файбър България“",
+"en": "United Fiber Bulgaria"
+},
+"lat": 42.66,
+"lon": 23.37,
+"geo": "unverified"
+},
+{
+"id": "s124",
+"sector": "telecom",
+"name": {
+"bg": "Център за управление на мрежата на „Виваком България“",
+"en": "Vivacom network operations centre"
+},
+"lat": 42.67,
+"lon": 23.36,
+"geo": "unverified"
+},
+{
+"id": "s125",
+"sector": "telecom",
+"name": {
+"bg": "Обект на „Виваком България“ – връх Ботев",
+"en": "Vivacom site – Botev Peak"
+},
+"lat": 42.717,
+"lon": 24.917,
+"geo": "approx"
+},
+{
+"id": "s126",
+"sector": "telecom",
+"name": {
+"bg": "„А1 България“",
+"en": "A1 Bulgaria"
+},
+"lat": 42.68,
+"lon": 23.31,
+"geo": "unverified"
+},
+{
+"id": "s127",
+"sector": "telecom",
+"name": {
+"bg": "„А1 Тауърс България“",
+"en": "A1 Towers Bulgaria"
+},
+"lat": 42.68,
+"lon": 23.3,
+"geo": "unverified"
+},
+{
+"id": "s128",
+"sector": "telecom",
+"name": {
+"bg": "„Юнайтед Тауърс България“",
+"en": "United Towers Bulgaria"
+},
+"lat": 42.65,
+"lon": 23.38,
+"geo": "unverified"
+},
+{
+"id": "s129",
+"sector": "telecom",
+"name": {
+"bg": "„Йеттел България“",
+"en": "Yettel Bulgaria"
+},
+"lat": 42.63,
+"lon": 23.37,
+"geo": "unverified"
+},
+{
+"id": "s130",
+"sector": "telecom",
+"name": {
+"bg": "„Цетин България“",
+"en": "CETIN Bulgaria"
+},
+"lat": 42.63,
+"lon": 23.38,
+"geo": "unverified"
+},
+{
+"id": "s131",
+"sector": "telecom",
+"name": {
+"bg": "Единна електронна съобщителна мрежа на държавната администрация",
+"en": "Unified e-communications network of the state administration"
+},
+"lat": 42.69,
+"lon": 23.33,
+"geo": "unverified"
+},
+{
+"id": "s132",
+"sector": "telecom",
+"name": {
+"bg": "Контролен технически център на „Електронно правителство“ – комплекс „Бояна“",
+"en": "e-Government control technical centre – Boyana complex"
+},
+"lat": 42.646,
+"lon": 23.268,
+"geo": "approx"
+},
+{
+"id": "s133",
+"sector": "media",
+"name": {
+"bg": "Административна сграда на комуникациите на БНТ – София",
+"en": "BNT communications building – Sofia"
+},
+"lat": 42.69,
+"lon": 23.34,
+"geo": "approx"
+},
+{
+"id": "s134",
+"sector": "media",
+"name": {
+"bg": "Национален радио-телевизионен център – София",
+"en": "National Radio and TV Centre – Sofia"
+},
+"lat": 42.675,
+"lon": 23.345,
+"geo": "approx"
+},
+{
+"id": "s135",
+"sector": "media",
+"name": {
+"bg": "Регионален телевизионен център – Пловдив",
+"en": "Regional TV centre – Plovdiv"
+},
+"lat": 42.14,
+"lon": 24.75,
+"geo": "approx"
+},
+{
+"id": "s136",
+"sector": "media",
+"name": {
+"bg": "Регионален телевизионен център – Варна",
+"en": "Regional TV centre – Varna"
+},
+"lat": 43.21,
+"lon": 27.92,
+"geo": "approx"
+},
+{
+"id": "s137",
+"sector": "media",
+"name": {
+"bg": "Регионален телевизионен център – Русе",
+"en": "Regional TV centre – Ruse"
+},
+"lat": 43.85,
+"lon": 25.95,
+"geo": "approx"
+},
+{
+"id": "s138",
+"sector": "media",
+"name": {
+"bg": "Регионален телевизионен център – Благоевград",
+"en": "Regional TV centre – Blagoevgrad"
+},
+"lat": 42.02,
+"lon": 23.09,
+"geo": "approx"
+},
+{
+"id": "s139",
+"sector": "media",
+"name": {
+"bg": "Българско национално радио",
+"en": "Bulgarian National Radio"
+},
+"lat": 42.685,
+"lon": 23.33,
+"geo": "approx"
+},
+{
+"id": "s140",
+"sector": "media",
+"name": {
+"bg": "„Български пощи“",
+"en": "Bulgarian Posts"
+},
+"lat": 42.69,
+"lon": 23.32,
+"geo": "unverified"
+},
+{
+"id": "s141",
+"sector": "gov",
+"name": {
+"bg": "Президентство",
+"en": "Presidency"
+},
+"lat": 42.697,
+"lon": 23.324,
+"geo": "approx"
+},
+{
+"id": "s142",
+"sector": "gov",
+"name": {
+"bg": "Народно събрание",
+"en": "National Assembly"
+},
+"lat": 42.694,
+"lon": 23.332,
+"geo": "approx"
+},
+{
+"id": "s143",
+"sector": "gov",
+"name": {
+"bg": "Министерски съвет",
+"en": "Council of Ministers"
+},
+"lat": 42.698,
+"lon": 23.323,
+"geo": "approx"
+},
+{
+"id": "s144",
+"sector": "gov",
+"name": {
+"bg": "Комплекс „Бояна“",
+"en": "Boyana Complex"
+},
+"lat": 42.645,
+"lon": 23.266,
+"geo": "approx"
+},
+{
+"id": "s145",
+"sector": "gov",
+"name": {
+"bg": "Комисия по досиетата",
+"en": "Dossier Commission"
+},
+"lat": 42.68,
+"lon": 23.36,
+"geo": "unverified"
+},
+{
+"id": "s146",
+"sector": "gov",
+"name": {
+"bg": "Министерство на външните работи",
+"en": "Ministry of Foreign Affairs"
+},
+"lat": 42.675,
+"lon": 23.35,
+"geo": "approx"
+},
+{
+"id": "s147",
+"sector": "gov",
+"name": {
+"bg": "Агенция по вписванията",
+"en": "Registry Agency"
+},
+"lat": 42.66,
+"lon": 23.37,
+"geo": "unverified"
+},
+{
+"id": "s148",
+"sector": "gov",
+"name": {
+"bg": "Агенция по геодезия, картография и кадастър",
+"en": "Geodesy, Cartography and Cadastre Agency"
+},
+"lat": 42.68,
+"lon": 23.26,
+"geo": "unverified"
+},
+{
+"id": "s149",
+"sector": "gov",
+"name": {
+"bg": "Стопанство „Евксиноград“",
+"en": "Evksinograd Residence"
+},
+"lat": 43.219,
+"lon": 28.0,
+"geo": "approx"
+},
+{
+"id": "s150",
+"sector": "gov",
+"name": {
+"bg": "Сметна палата",
+"en": "National Audit Office"
+},
+"lat": 42.693,
+"lon": 23.33,
+"geo": "approx"
+},
+{
+"id": "s151",
+"sector": "science",
+"name": {
+"bg": "Изследователски реактор ИРТ-2000 – БАН",
+"en": "IRT-2000 research reactor – BAS"
+},
+"lat": 42.653,
+"lon": 23.387,
+"geo": "approx"
+}
+]

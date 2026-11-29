@@ -27,9 +27,9 @@ First check after start: **Agents → Data Feeds**. A feed marked with a red "!"
 | Area | What it shows |
 |---|---|
 | Top bar | Exercise badge, mode and last cycle, **Run Cycle**, BG/EN |
-| Sidebar | Overview, Satellite, Flags, Evacuation, Continuity, Ground Data, Agents, Exercise, Ask (with counts) |
+| Sidebar | Overview, Satellite, Flags, Evacuation, Traffic, Continuity, Ground Data, Agents, Exercise, Ask (with counts) |
 | Content column | The selected section |
-| Map | All 151 sites, crisis zones, evacuation routes, satellite detections, fire hotspots, legend; layer button (top right) |
+| Map | All 151 sites, crisis zones, evacuation routes, satellite detections, fire hotspots, road incidents, legend; layer button (top right) |
 | Site panel (right) | Opens when you click a site or a row; **×** closes it |
 
 The interface follows the system light or dark appearance.
@@ -45,11 +45,12 @@ Map markers use shape as well as colour:
 | Diamond | orange (≥ 50) |
 | Circle with "!" | red (≥ 75) |
 | Dashed, hollow version | that level is in the forecast only |
-| Square | ground reading above threshold, or a road closure |
+| Square | ground reading above threshold, or a reported road closure |
+| Octagon | road incident from traffic data; red with a bar = closed road |
 
 - Purple ring = a satellite has detected the hazard at that site. Purple triangle = active-fire hotspot (VIIRS/MODIS).
 - Red circle = crisis zone. Dashed circle = exercise scenario.
-- Blue lines = settlement → shelter routes. Dotted thick line = plume direction (radiological/chemical only).
+- Blue lines = settlement → shelter routes; orange = slow traffic, red = jammed, red dotted = closed. Dotted thick line = plume direction (radiological/chemical only).
 
 Buttons that are hard to take back (Declare Crisis, Close Crisis, Cancel Plan, Remove All Scenarios) ask for a second click within 4 seconds.
 
@@ -209,6 +210,36 @@ Galileo: phones and trackers with Galileo-capable receivers use it automatically
 
 Speed unit: Traccar Client and OsmAnd send knots by default (`tracking.osmand_speed_unit`). If speeds look wrong, change it to `kmh` or `ms`.
 
+## 7a. Road traffic
+
+**Traffic** (sidebar) shows:
+
+- **Road Traffic** – number of incidents by type, feed status, and today's TomTom use (free tier: 2 500 requests, 50 000 map tiles per day). **Refresh** fetches now.
+- **Evacuation Routes** – every route of an active plan: free / slow / jam / closed, the planning ETA, the ETA with current traffic, measured speed / free-flow speed at the settlement exit and on the main road, incidents on the route. Worst routes first.
+- **Road Incidents** – accidents, closures, roadworks, jams, flooded or iced roads. The locate button flies the map there.
+
+On the map: octagons are road incidents (red with a bar = closed road). Evacuation routes turn orange when slow and red when jammed or closed. With a TomTom key, the layer switch also offers **Traffic flow** and **Traffic incidents** tiles.
+
+What the agents do with it:
+
+- A closed road becomes **Road closed** ground readings. The plan card then says how many routes cross a closure; press **Re-plan** to send people to other shelters. When TomTom no longer reports the closure, the readings disappear.
+- A flooded, iced or wind-blocked road counts as weak evidence (weight 0.4) for flood, snow or wind near it.
+- When a route of a real plan jams or closes, the plan log says so.
+- The situation report counts closed and jammed evacuation routes.
+
+**Turn it on:** create a free key at developer.tomtom.com (My Dashboard → Keys), then in `config.toml`:
+
+```toml
+[traffic]
+tomtom_key = "your-key"
+```
+
+or `export TOMTOM_API_KEY=your-key`, and restart. Requests per day: ~40 per country sweep × 8 sweeps + 2 per route every 15 min while a real plan runs (at most `flow_points` per refresh). Routine work pauses at 90 % of the daily limit; **Refresh** still works.
+
+**Bulgarian NAP (optional):** register at sipbg.gov.bg, then set `[nap] url` (the DATEX II situation publication) and `key` with `key_header` or `key_param` as the NAP tells you. Untested against the live feed; check the **traffic_nap** line under Agents → Data Feeds.
+
+Exercises never spend TomTom requests: routes of exercise plans get simulated speeds (exits of settlements being evacuated slow down), and an occurring scenario adds its own road events (e.g. Iskar flood: a flooded road and a closed road), marked SIM.
+
 ## 8. Ground data
 
 **Ground Data** lists all current in-situ readings. Two feeds come in by themselves each cycle (citizen PM sensors, airport weather). Everything else is pushed.
@@ -313,11 +344,16 @@ Language follows the BG/EN switch.
 | `cdse.monthly_requests` / `monthly_pu` / `budget_stop` | 30 000 / 30 000 / 0.8 | Your monthly Copernicus quota and where routine work pauses |
 | `tracking.token` / `stale_min` / `simulate` / `osmand_speed_unit` | empty / 10 / true / knots | Vehicle tracking |
 | `firms.map_key` / `source` | empty / `VIIRS_SNPP_NRT` | Active-fire hotspots |
+| `traffic.tomtom_key` | empty | Road incidents, route speeds, traffic map layer |
+| `traffic.sweep_minutes` / `route_minutes` / `flow_points` | 180 / 15 / 12 | Country sweep, route refresh for real plans, flow requests per refresh |
+| `traffic.daily_limit` / `tile_daily_limit` / `budget_stop` | 2 500 / 50 000 / 0.9 | TomTom free tier and where routine work pauses |
+| `traffic.event_weight` | `0.4` | Weight of a flooded/iced/windy road as hazard evidence |
+| `nap.url` / `key` / `key_header` / `key_param` | empty | Bulgarian NAP DATEX II feed |
 | `ground.sensor_community` / `ground.metar` | `true` | Live in-situ feeds on/off |
 | `ground.metar_ids` | 5 Bulgarian airports | ICAO codes to read |
 | `population.elderly_share` | `0.24` | Placeholder 65+ share; per-town `"elderly"` in `data/settlements.json` overrides it |
 
-Environment overrides: `KRIZA_MODE`, `KRIZA_DB`, `OLLAMA_URL`, `OLLAMA_MODEL`, `CDSE_CLIENT_ID`, `CDSE_CLIENT_SECRET`.
+Environment overrides: `KRIZA_MODE`, `KRIZA_DB`, `OLLAMA_URL`, `OLLAMA_MODEL`, `CDSE_CLIENT_ID`, `CDSE_CLIENT_SECRET`, `FIRMS_MAP_KEY`, `TOMTOM_API_KEY`, `NAP_API_KEY`.
 
 Restart after changes.
 
@@ -349,6 +385,8 @@ curl -s -X POST $B/api/site/s003/satellite            # fresh Sentinel products 
 curl -s "$B/api/site/s003/imagery?product=s1_vv" | jq .after   # radar image of Iskar Dam
 curl -s "$B/api/tracking/osmand?id=BUS-12&lat=43.77&lon=23.73&speed=20"   # a vehicle position
 curl -s $B/api/state | jq '.satellite.detections[0]'
+curl -s $B/api/state | jq '.traffic.summary'            # road incidents and evacuation-route states
+curl -s -X POST $B/api/traffic/refresh                    # fetch traffic now
 curl -s -X POST $B/api/ask -H 'Content-Type: application/json' -d '{"q":"status?","lang":"en"}'
 ```
 
@@ -358,7 +396,7 @@ Interactive docs: `http://127.0.0.1:8080/docs`.
 
 | Symptom | Fix |
 |---|---|
-| Feed marked "!", "ConnectError / ProxyError" | No internet or proxy blocks the host. Needed: `api.open-meteo.com`, `flood-api.open-meteo.com`, `air-quality-api.open-meteo.com`, `www.seismicportal.eu`, `catalogue.dataspace.copernicus.eu`, `data.sensor.community`, `aviationweather.gov`, `identity.dataspace.copernicus.eu`, `sh.dataspace.copernicus.eu`, `firms.modaps.eosdis.nasa.gov`, `tiles.maps.eox.at`, `maps.effis.emergency.copernicus.eu` |
+| Feed marked "!", "ConnectError / ProxyError" | No internet or proxy blocks the host. Needed: `api.open-meteo.com`, `flood-api.open-meteo.com`, `air-quality-api.open-meteo.com`, `www.seismicportal.eu`, `catalogue.dataspace.copernicus.eu`, `data.sensor.community`, `aviationweather.gov`, `identity.dataspace.copernicus.eu`, `sh.dataspace.copernicus.eu`, `firms.modaps.eosdis.nasa.gov`, `tiles.maps.eox.at`, `maps.effis.emergency.copernicus.eu`, `api.tomtom.com` |
 | Feed marked "!", HTTP 429 | Open-Meteo rate limit. Raise `cycle_minutes` or `cell_deg` |
 | Top bar shows "LLM –" | Hover it for the reason: `ollama serve` not running, wrong `ollama.url`, or model not pulled (`ollama pull <model>`) |
 | AI answers slow | Use a smaller model, e.g. `llama3.2:3b` |
@@ -371,6 +409,9 @@ Interactive docs: `http://127.0.0.1:8080/docs`.
 | Satellite Images says no suitable acquisition | Sentinel-2 was too cloudy in the window; switch to radar, or raise `imagery.max_cloud` |
 | Satellite image is black or empty | No data for that day over the site (edge of a satellite pass); press Refresh Images or choose another product |
 | Old exercise crises/plans after restart | State persists in `data/kriza.db`. Stop the app, delete the file, start again |
+| Traffic says "needs a TomTom key" | Add `traffic.tomtom_key` (section 7a) and restart |
+| Traffic feed failing with HTTP 403 | Wrong key, or the key has no Traffic API enabled in the TomTom dashboard |
+| Traffic says "paused: daily TomTom budget reached" | Free tier nearly used; it resets at 00:00 UTC. Raise `sweep_minutes` or lower `flow_points` |
 | Agent shows a red "!" | Error text is under its name in Agents; details in the terminal log |
 
 ## 15. Tests
@@ -380,5 +421,6 @@ python tests/smoke.py          # full chain in sim mode
 python tests/test_ground_casualty.py   # ground readings, re-planning, casualty model
 python tests/test_satellite.py         # satellite parsers, flood/fire/SO2 detections, images
 python tests/test_tracking.py          # GNSS vehicles, energy-site data, Copernicus quota
+python tests/test_traffic.py           # traffic parsers, closures -> re-plan, route speeds
 python tests/test_parsers.py   # feed parsers and hazard maths
 ```

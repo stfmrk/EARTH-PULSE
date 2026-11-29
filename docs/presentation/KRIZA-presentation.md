@@ -16,7 +16,7 @@ style: |
 
 **Crisis forecasting and living-environment analysis for Bulgarian critical infrastructure**
 
-10 local AI agents · Copernicus satellite data (CASSINI) · ground sensors · Galileo/GPS tracking
+11 local AI agents · Copernicus satellite data (CASSINI) · ground sensors · road traffic · Galileo/GPS tracking
 
 November 2026
 
@@ -51,7 +51,7 @@ The human decides. Agents propose, explain and execute.
 
 ---
 
-## Ten local agents
+## Eleven local agents
 
 | # | Agent | Job |
 |---|---|---|
@@ -65,6 +65,7 @@ The human decides. Agents propose, explain and execute.
 | 8 | Ground data | Sensors, institutions, citizens' reports |
 | 9 | Casualty estimator | Possible casualties under three courses of action |
 | 10 | Evacuation tracking | Live Galileo/GPS positions of buses, ambulances, teams |
+| 11 | Road traffic | Incidents and closures, live speed on every evacuation route |
 
 Each agent has its own role for a **local LLM (Ollama)**; scores and plans are deterministic and explainable.
 
@@ -195,6 +196,16 @@ The operations room sees where the evacuation *is*, not only where it was planne
 
 ---
 
+## Road traffic on the evacuation routes
+
+- **TomTom Traffic** (free tier) across Bulgaria: accidents, jams, roadworks, closures, flooded and iced roads.
+- A **closed road** becomes a ground reading: the evacuation controller sees the blocked routes and **re-plans** around them.
+- Every route of a running plan: **free · slow · jam · closed**, with the ETA under current traffic.
+- A flooded road is weak extra evidence for the flood hazard nearby.
+- Optional: Bulgarian **National Access Point** (DATEX II) after registration.
+
+---
+
 ## Possible casualties: three courses of action
 
 | Hazard | Method |
@@ -245,9 +256,9 @@ Shown as **no action · current state · plan completed**. Exercise example, Isk
 
 | Verified | Not yet verified |
 |---|---|
-| All agents end to end, 6 automated test suites | Calibration of thresholds against real Bulgarian events |
+| All agents end to end, 7 automated test suites | Calibration of thresholds against real Bulgarian events |
 | Live Sentinel-1/2/5P statistics and real images (Copernicus account) | VIIRS/MODIS hotspots (needs a FIRMS key) |
-| Weather, river, air, earthquake feeds | Tracking with a real phone in the field |
+| Weather, river, air, earthquake feeds | Tracking with a real phone in the field; live TomTom and NAP traffic feeds |
 | 13 energy sites with checked coordinates | 32 sites with unverified locations (offices, headquarters) |
 
 ---
@@ -255,7 +266,7 @@ Shown as **no action · current state · plan completed**. Exercise example, Isk
 ## Limitations
 
 - Risk weights and satellite thresholds are **screening heuristics**; they need calibration with past events.
-- Evacuation zones are **circles**, routes are straight lines × 1.3, shelter capacity is an assumption (8% of a town) unless reported.
+- Evacuation zones are **circles**, routes are straight lines × 1.3 (traffic speed is read on the nearest major road), shelter capacity is an assumption (8% of a town) unless reported.
 - Casualty figures are **order-of-magnitude** planning numbers; no flood depth maps, building stock or time of day.
 - No open feed for radiation monitors or river gauges yet: they arrive by push.
 - Decision support only: **the operator declares crises and approves evacuations**.
@@ -265,7 +276,7 @@ Shown as **no action · current state · plan completed**. Exercise example, Isk
 ## Next steps
 
 - Connect institutional feeds: NIMH river gauges, the radiation monitoring network, fire service resources.
-- Flood-wave direction and inundation maps instead of circles; road routing.
+- Flood-wave direction and inundation maps instead of circles; road routing with live traffic (TomTom Routing API) instead of straight-line routes.
 - Population and vulnerability data from NSI per settlement.
 - Galileo OSNMA-authenticated positions for evacuation vehicles.
 - Calibrate against past events (e.g. the 2014 floods and the 2024 wildfires).
@@ -274,11 +285,11 @@ Shown as **no action · current state · plan completed**. Exercise example, Isk
 
 ## Technology
 
-- Python, FastAPI, 10 asyncio agents on one message bus, SQLite.
+- Python, FastAPI, 11 asyncio agents on one message bus, SQLite.
 - Local LLM via **Ollama** (llama3.1:8b); works without it on rule-based text.
 - Leaflet map, single-page dashboard, no external front-end dependencies.
 - Runs on a laptop: `./run.sh` · exercise mode: `KRIZA_MODE=sim ./run.sh`.
-- Data stays local; only open data services and your Copernicus account are contacted.
+- Data stays local; only open data services and your Copernicus and TomTom accounts are contacted.
 
 ---
 
@@ -288,6 +299,7 @@ Shown as **no action · current state · plan completed**. Exercise example, Isk
 - Copernicus Emergency Management Service (GloFAS, EFFIS) and Atmosphere Monitoring Service (CAMS), via Open-Meteo.
 - Sentinel-2 cloudless – https://s2maps.eu by EOX IT Services GmbH (Contains modified Copernicus Sentinel data 2024).
 - NASA FIRMS (VIIRS/MODIS), EMSC (earthquakes), sensor.community, NOAA aviation weather.
+- Traffic data © TomTom; Bulgarian National Access Point for road data (sipbg.gov.bg).
 - JRC hydro power plant database; WRI Global Power Plant Database.
 - Casualty models: USGS PAGER (Jaiswal & Wald 2009), USBR DSO-99-06 (Graham 1999), Jonkman et al. 2008.
 - Map data © OpenStreetMap contributors.

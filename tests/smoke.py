@@ -26,7 +26,7 @@ def wait(c, cond, what, timeout=30):
 with TestClient(app) as c:
     s = wait(c, lambda s: len(s["risk"]) == 151 and s["sitrep"]["en"], "first cycle")
     assert all(a["error"] is None for a in s["agents"]), s["agents"]
-    assert len(s["agents"]) == 10
+    assert len(s["agents"]) == 11
     assert not s["crises"] and max(r["lvl"] for r in s["risk"].values()) <= 1, "baseline should be calm"
     print("baseline ok:", s["sitrep"]["en"])
 

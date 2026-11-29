@@ -179,6 +179,9 @@ td.r,th.r{text-align:right;font-variant-numeric:tabular-nums}
     </div>
     <div class="pane" id="pane-flags"><h2 id="t-alerts"></h2><div class="group" id="alerts"></div></div>
     <div class="pane" id="pane-evac"><div id="plans"></div></div>
+    <div class="pane" id="pane-traffic"><h2><span id="t-trT"></span><button class="btn" onclick="api('POST','/api/traffic/refresh')" id="b-trRefresh"></button></h2>
+      <p class="sec" id="t-trHelp" style="margin:0 4px 12px"></p><div class="group"><div class="cell" id="trsum"></div></div>
+      <h2 id="t-trRoutes"></h2><div class="group" id="trroutes"></div><h2 id="t-trInc"></h2><div class="group" id="trinc"></div></div>
     <div class="pane" id="pane-cont"><h2 id="t-sectors"></h2><div class="group"><div class="cell" id="sectors"></div></div><h2 id="t-impacted"></h2><div class="group" id="impacted"></div></div>
     <div class="pane" id="pane-ground"><h2 id="t-ground"></h2><p class="sec" id="t-ground-help" style="margin-left:4px"></p><div class="group" id="ground"></div></div>
     <div class="pane" id="pane-agents"><h2 id="t-agents"></h2><div class="group" id="agents"></div><h2 id="t-feeds"></h2><div class="group"><div class="cell" id="feeds"></div></div><h2 id="t-bus"></h2><div class="group"><div class="cell log" id="bus"></div></div></div>
@@ -266,17 +269,26 @@ const UI={
  quota:{bg:'Квота Copernicus този месец',en:'Copernicus Quota This Month'},req:{bg:'заявки',en:'requests'},pu:{bg:'процесорни единици',en:'processing units'},
  quotaNote:{bg:'Брои KRIZA; таблото на Copernicus е меродавно. Рутинната работа спира при',en:'Counted by KRIZA; the Copernicus dashboard is authoritative. Routine work pauses at'},
  projected:{bg:'прогноза за месеца',en:'projected for the month'},estimated:{bg:'оценка',en:'estimate'},measured:{bg:'по данни от Copernicus',en:'as reported by Copernicus'},
+ traffic:{bg:'Трафик',en:'Traffic'},trT:{bg:'Пътна обстановка',en:'Road Traffic'},trRefresh:{bg:'Обнови',en:'Refresh'},trRoutes:{bg:'Маршрути за евакуация',en:'Evacuation Routes'},
+ trInc:{bg:'Пътни събития',en:'Road Incidents'},trQuota:{bg:'TomTom днес',en:'TomTom today'},tiles:{bg:'плочки на картата',en:'map tiles'},
+ trNoKey:{bg:'Няма ключ за TomTom – показват се само симулирани и учебни събития. Добавете tomtom_key в config.toml [traffic] или TOMTOM_API_KEY.',en:'No TomTom key – only simulated and exercise events are shown. Add tomtom_key in config.toml [traffic] or TOMTOM_API_KEY.'},
+ trHelp:{bg:'Затворените пътища стават наземни показания „Затворен път“: контролерът на евакуацията ги вижда и предлага преизчисляване. Наводнени и заледени пътища и силен вятър са слаб сигнал за модела на опасностите.',en:'Road closures become "Road closed" ground readings: the evacuation controller sees them and offers a re-plan. Flooded or iced roads and wind are weak evidence for the hazard model.'},
+ trNoRoutes:{bg:'Няма активни планове за евакуация.',en:'No active evacuation plans.'},trState:{free:{bg:'свободно',en:'free'},slow:{bg:'бавно',en:'slow'},jam:{bg:'задръстване',en:'jam'},closed:{bg:'затворено',en:'closed'}},
+ trLive:{bg:'с трафика',en:'with traffic'},plan:{bg:'План',en:'Plan'},trDelay:{bg:'забавяне',en:'delay'},trChecked:{bg:'проверени',en:'checked'},trNotChecked:{bg:'не е проверен',en:'not checked'},
+ layTr:{bg:'Пътни събития',en:'Road incidents'},layFlow:{bg:'Трафик – поток (TomTom)',en:'Traffic flow (TomTom)'},layTrInc:{bg:'Трафик – събития (TomTom)',en:'Traffic incidents (TomTom)'},lgTr:{bg:'пътно събитие',en:'road incident'},
+ trRouteNote:{bg:'Скорост в две точки на всеки маршрут (изход от населеното място и основен път) – най-близкият главен път до правата линия; маршрутите не са пътна навигация.',en:'Speed at two points of each route (settlement exit and main road) – the nearest major road to the straight line; routes are not turn-by-turn navigation.'},
+ trNear:{bg:'Пътни събития до 20 км',en:'Road Incidents within 20 km'},trUpd:{bg:'обновено',en:'updated'},trLen:{bg:'км',en:'km'},
  stage:{forecast:{bg:'Прогноза',en:'Forecast'},imminent:{bg:'Предстои',en:'Imminent'},occurring:{bg:'Настъпва',en:'Occurring'}}
 };
 const ICON={overview:'<rect x="2.5" y="2.5" width="4.5" height="4.5" rx="1"/><rect x="9" y="2.5" width="4.5" height="4.5" rx="1"/><rect x="2.5" y="9" width="4.5" height="4.5" rx="1"/><rect x="9" y="9" width="4.5" height="4.5" rx="1"/>',
  flags:'<path d="M3.5 14V2.5M3.5 3h8l-2 3 2 3h-8"/>',evac:'<path d="M9.5 3h3.5v10H9.5M2.5 8h7M7 5.5 9.5 8 7 10.5"/>',cont:'<path d="M1.5 8h3l1.5-4 3 8 1.5-4h4"/>',
  ground:'<circle cx="8" cy="8" r="1.5"/><path d="M4.8 11.2a4.5 4.5 0 0 1 0-6.4M11.2 4.8a4.5 4.5 0 0 1 0 6.4M2.7 13.3a7.5 7.5 0 0 1 0-10.6M13.3 2.7a7.5 7.5 0 0 1 0 10.6"/>',
  agents:'<circle cx="8" cy="3.5" r="1.8"/><circle cx="3.5" cy="12" r="1.8"/><circle cx="12.5" cy="12" r="1.8"/><path d="M7.2 5.1 4.3 10.4M8.8 5.1l2.9 5.3M5.3 12h5.4"/>',
- ex:'<circle cx="8" cy="8" r="5.5"/><circle cx="8" cy="8" r="2"/>',ask:'<path d="M2.5 3.5h11v7.5H7l-3 2.5V11H2.5z"/>',
+ ex:'<circle cx="8" cy="8" r="5.5"/><circle cx="8" cy="8" r="2"/>',traffic:'<path d="M5 14 6.6 2M11 14 9.4 2M8 3v1.6M8 7.2v1.6M8 11.4v1.6"/>',ask:'<path d="M2.5 3.5h11v7.5H7l-3 2.5V11H2.5z"/>',
  sat:'<rect x="6" y="6" width="4" height="4" rx=".6" transform="rotate(45 8 8)"/><path d="M5.2 5.2 2.4 2.4M10.8 10.8l2.8 2.8M2 6.2l2.6-2.6M9.8 13.8l2.6-2.6"/><path d="M11.5 2.5a2 2 0 0 1 2 2"/>',
  x:'<path d="M4 4l8 8M12 4l-8 8"/>',loc:'<circle cx="8" cy="8" r="4"/><path d="M8 1.5v3M8 11.5v3M1.5 8h3M11.5 8h3"/>',warn:'<path d="M8 2.5 14.5 13.5h-13z"/><path d="M8 7v3M8 11.8v.2"/>'};
 const ic=k=>`<svg class="i" viewBox="0 0 16 16" aria-hidden="true">${ICON[k]}</svg>`;
-const SECTIONS=['overview','sat','flags','evac','cont','ground','agents','ex','ask'];
+const SECTIONS=['overview','sat','flags','evac','traffic','cont','ground','agents','ex','ask'];
 let lang=localStorage.getItem('kriza.lang')||'bg',META=null,S=null,tab='overview',busSeq=0,busLog=[],openId=null,ai={},armedUntil=0;
 const $=id=>document.getElementById(id),T=k=>UI[k][lang],tx=o=>o?o[lang]:'';
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -322,6 +334,15 @@ const PRODUCTS=[
  {k:'sentinel_catalogue',n:'CDSE catalogue',m:{bg:'кога и какво е заснето',en:'what was imaged, when'},h:''},
  {k:'discharge',n:'GloFAS (Copernicus EMS)',m:{bg:'речен отток и прогноза 7 дни',en:'river discharge, 7-day forecast'},h:'flood'},
  {k:'air',n:'CAMS (Copernicus Atmosphere)',m:{bg:'качество на въздуха и прогноза',en:'air quality and forecast'},h:'air'}];
+function trLv(i){return i.code==='road_closed'?3:(i.magnitude>=3||i.hazard)?2:1}
+function trIcon(lv,s=14,closed){const ink=lv===1?'var(--label)':'#fff';   // octagon = road event (shape not used by any other marker)
+ return `<svg width="${s}" height="${s}" viewBox="0 0 20 20"><path d="M7 1.5h6L18.5 7v6L13 18.5H7L1.5 13V7z" fill="var(--l${lv})" stroke="var(--surface)" stroke-width="1.4"/>${closed||lv===3?`<path d="M5.5 10h9" stroke="${ink}" stroke-width="2.6" stroke-linecap="round"/>`:`<path d="M10 5.5v5M10 13.8v.4" stroke="${ink}" stroke-width="2.2" stroke-linecap="round"/>`}</svg>`}
+function trColor(st){return st==='closed'||st==='jam'?'var(--l3)':st==='slow'?'var(--l2)':st==='free'?'var(--l0)':'var(--label2)'}
+function trPill(t){return t?`<span class="tag" style="background:${trColor(t.state)};color:${t.state==='slow'?'var(--label)':'#fff'}">${tx(UI.trState[t.state])}</span>`:`<span class="cap">${T('trNotChecked')}</span>`}
+function trRow(i){const where=[i.from,i.to].filter(Boolean).join(' → '),roads=(i.roads||[]).join(', ');
+ return `<div class="cell"><div class="rowh">${trIcon(trLv(i))}<span class="t">${esc(tx(i.label))}${roads?' · '+esc(roads):''}</span>${i.km!=null?`<span class="cap num">${i.km} ${T('km')}</span>`:''}
+  <button class="btn icon" aria-label="${T('show')}" title="${T('show')}" onclick="map.flyTo([${i.lat},${i.lon}],12)">${ic('loc')}</button></div>
+  <div class="cap" style="margin:2px 0 0 22px">${esc(where)}${i.delay_s?` · ${T('trDelay')} ${Math.round(i.delay_s/60)} min`:''}${i.length_m?` · ${(i.length_m/1000).toFixed(1)} ${T('trLen')}`:''} · ${esc(i.source)}${i.sim?' <span class="tag ex">SIM</span>':''}${i.desc&&i.desc!=='SIMULATION'?'<br>'+esc(i.desc):''}</div></div>`}
 function vehIcon(v,s=22){const c=v.silent?'var(--label2)':'var(--accent-fill)',rot=v.heading!=null?v.heading:0;
  return `<svg width="${s}" height="${s}" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="2" width="20" height="20" rx="6" fill="${c}" stroke="${(v.alerts||[]).length?'var(--l3)':'#fff'}" stroke-width="${(v.alerts||[]).length?3:1.5}" ${v.sim?'stroke-dasharray="3 2"':''}/>
   <path d="M12 6 16.5 16 12 13.5 7.5 16z" fill="#fff" transform="rotate(${rot} 12 12)"/></svg>`}
@@ -342,12 +363,15 @@ const LL=window.L,map=LL.map('map').setView([42.75,25.4],7),markers={},mkKey={},
 const baseOsm=LL.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:17,className:'osm',attribution:'© OpenStreetMap'}).addTo(map);
 const baseS2=LL.tileLayer('https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless-2024_3857/default/g/{z}/{y}/{x}.jpg',{maxZoom:16,
  attribution:'<a href="https://s2maps.eu" target="_blank" rel="noopener">Sentinel-2 cloudless - https://s2maps.eu</a> by EOX IT Services GmbH (Contains modified Copernicus Sentinel data 2024)'});
-const satLayer=LL.layerGroup().addTo(map),fireLayer=LL.layerGroup().addTo(map),vehLayer=LL.layerGroup().addTo(map);
+const satLayer=LL.layerGroup().addTo(map),fireLayer=LL.layerGroup().addTo(map),vehLayer=LL.layerGroup().addTo(map),trLayer=LL.layerGroup().addTo(map);
+const ttFlow=LL.tileLayer('/api/traffic/tile/flow/{z}/{x}/{y}.png',{maxZoom:18,opacity:.85,attribution:'Traffic © TomTom'}),
+ ttInc=LL.tileLayer('/api/traffic/tile/incidents/{z}/{x}/{y}.png',{maxZoom:18,attribution:'Traffic © TomTom'});
 const fwi=LL.tileLayer.wms('https://maps.effis.emergency.copernicus.eu/effis',{layers:'ecmwf007.fwi',format:'image/png',transparent:true,opacity:.55,
  crs:LL.CRS.EPSG4326,TIME:new Date().toISOString().slice(0,10),attribution:'EFFIS, Copernicus EMS'});
 let layerCtl=null;
 function layerControl(){if(layerCtl)map.removeControl(layerCtl);
- const ov={[T('layVeh')]:vehLayer,[T('layDet')]:satLayer,[T('layHot')]:fireLayer,[T('layFwi')]:fwi};
+ const ov={[T('layVeh')]:vehLayer,[T('layDet')]:satLayer,[T('layHot')]:fireLayer,[T('layFwi')]:fwi,[T('layTr')]:trLayer};
+ if(META.traffic_layer){ov[T('layFlow')]=ttFlow;ov[T('layTrInc')]=ttInc}
  if(META.wms.instance){const to=new Date(),fr=new Date(to-10*864e5),ti=fr.toISOString().slice(0,10)+'/'+to.toISOString().slice(0,10);
   META.wms.layers.forEach(l=>{window._wms=window._wms||{};window._wms[l]=window._wms[l]||LL.tileLayer.wms('https://sh.dataspace.copernicus.eu/ogc/wms/'+META.wms.instance,
    {layers:l,format:'image/png',transparent:true,maxcc:30,TIME:ti,showLogo:false,attribution:'Copernicus Sentinel data, CDSE'});ov['Sentinel Hub: '+l]=window._wms[l]})}
@@ -360,6 +384,7 @@ function statics(){
  t('t-levels','levels');t('t-sitrep','sitrep');t('b-sitrep','aiSitrep');t('t-decisions','decisions');t('t-alerts','alertsT');t('t-top','top');t('b-cycle','cycle');
  t('t-sectors','sectors');t('t-impacted','impacted');t('t-agents','agentsT');t('t-feeds','feeds');t('t-bus','bus');t('t-scen','scen');t('t-scen-help','scenHelp');t('b-clear','clear');
  t('t-ask','askT');t('t-satpic','satpic');t('b-satopen','satOpen');t('t-sat-help','satHelp');t('t-satdet','satdet');t('t-gal','gal');t('t-quota','quota');t('t-satprod','satprod');t('t-hot','hot');t('t-scenes','scenes');t('l-q','askL');t('b-ask','send');t('t-ground','ground');t('t-ground-help','groundHelp');
+ t('t-trT','trT');t('b-trRefresh','trRefresh');t('t-trHelp','trHelp');t('t-trRoutes','trRoutes');t('t-trInc','trInc');
  $('b-bg').setAttribute('aria-pressed',lang==='bg');$('b-en').setAttribute('aria-pressed',lang==='en');
  document.querySelectorAll('.pane').forEach(e=>e.classList.toggle('on',e.id==='pane-'+tab));
  if(!META)return;
@@ -370,6 +395,7 @@ function statics(){
   <div><svg width="16" height="16" viewBox="0 0 20 20"><circle cx="10" cy="10" r="7.5" fill="none" stroke="var(--sat)" stroke-width="2.2"/></svg> ${T('lgSat')}</div>
   <div><svg width="16" height="16" viewBox="0 0 20 20"><path d="M10 3 17 16H3z" fill="var(--sat)" stroke="var(--surface)" stroke-width="1.2"/></svg> ${T('lgHot')}</div>
   <div>${vehIcon({heading:45},16)} ${T('lgVeh')}</div>
+  <div>${trIcon(3,16)} ${T('lgTr')}</div>
   <div>${strip({now:12,h24:40,h72:80})}</div><div class="cap" style="margin-top:2px">${T('lgStrip')}</div>`;
  layerControl();
 }
@@ -380,7 +406,8 @@ function render(){
  const n=[0,0,0,0];Object.values(S.risk).forEach(r=>n[r.lvl]++);
  const live=S.plans.filter(p=>['proposed','active','paused'].includes(p.status)).length;
  const SAT=S.satellite,detSites=[...new Set(SAT.detections.map(d=>d.site_id))];
- const counts={sat:detSites.length,flags:S.alerts.length,evac:live,ground:S.ground.length,ex:S.scenarios.length};
+ const TR=S.traffic,trBad=Object.values(TR.summary.evacuation_routes||{}).reduce((a,x)=>a+(x?x.jam+x.closed:0),0);
+ const counts={sat:detSites.length,flags:S.alerts.length,evac:live,traffic:trBad||TR.summary.closures,ground:S.ground.length,ex:S.scenarios.length};
  $('nav').innerHTML=SECTIONS.map(k=>`<button onclick="setTab('${k}')" ${k===tab?'aria-current="page"':''}>${ic(k)}<span>${T(k)}</span>${counts[k]?`<span class="n num">${counts[k]}</span>`:''}</button>`).join('');
  $('exercise').style.display=S.exercise?'inline-block':'none';$('exercise').textContent=T('exercise');
  const c=S.cycle,llm=S.llm;
@@ -440,12 +467,14 @@ function render(){
  const css=v=>getComputedStyle(document.documentElement).getPropertyValue(v).trim();
  const C={l1:css('--l1'),l2:css('--l2'),l3:css('--l3'),l0:css('--l0'),acc:css('--accent'),lab:css('--label')};
  S.scenarios.forEach(x=>LL.circle([x.lat,x.lon],{radius:x.radius_km*1000,color:C.lab,weight:1,dashArray:'6 6',fill:false}).addTo(overlay));
- S.ground.filter(r=>r.index>.2||r.type==='road_closed'||r.type==='power_outage').forEach(r=>{const lv=r.type==='road_closed'?3:r.index>=.75?3:r.index>=.5?2:1,t=META.ground_types[r.type];
+ S.ground.filter(r=>!r.id.startsWith('traffic:')&&(r.index>.2||r.type==='road_closed'||r.type==='power_outage')).forEach(r=>{const lv=r.type==='road_closed'?3:r.index>=.75?3:r.index>=.5?2:1,t=META.ground_types[r.type];
   LL.rectangle([[r.lat-.012,r.lon-.017],[r.lat+.012,r.lon+.017]],{color:C.lab,weight:1.5,fillColor:C['l'+lv],fillOpacity:.95}).bindTooltip(`${esc(tx(t))}: ${r.value} ${esc(t.unit)}<br><span class="sec">${esc(r.source)}</span>`).addTo(overlay)});
  S.crises.forEach(x=>x.radius_km&&LL.circle([x.lat,x.lon],{radius:x.radius_km*1000,color:C.l3,weight:2,fillOpacity:.06}).addTo(overlay));
  S.plans.filter(p=>['proposed','active','paused'].includes(p.status)).forEach(p=>{
   p.tasks.forEach(t=>{const done=t.people?t.evacuated/t.people:1;
-   t.dests.forEach(d=>LL.polyline([[t.lat,t.lon],[d.lat,d.lon]],{color:C.acc,weight:2,opacity:p.status==='active'?.9:.5,dashArray:p.status==='active'?null:'4 6'}).bindTooltip(`${esc(tx(t.name))} → ${esc(tx(d.name))}: ${fmt(d.people)} · ${d.km} ${T('km')}`).addTo(overlay));
+   t.dests.forEach(d=>{const st=d.traffic&&d.traffic.state,col=st==='closed'||st==='jam'?C.l3:st==='slow'?C.l2:C.acc;
+    LL.polyline([[t.lat,t.lon],[d.lat,d.lon]],{color:col,weight:st&&st!=='free'?3.5:2,opacity:p.status==='active'?.9:.5,dashArray:st==='closed'?'2 6':p.status==='active'?null:'4 6'})
+    .bindTooltip(`${esc(tx(t.name))} → ${esc(tx(d.name))}: ${fmt(d.people)} · ${d.km} ${T('km')}${d.traffic?` · ${tx(UI.trState[st])}, ${d.traffic.speed} km/h`:''}`).addTo(overlay)});
    LL.circleMarker([t.lat,t.lon],{radius:6,color:C.lab,weight:1.5,fillColor:done>=1?C.l0:C.acc,fillOpacity:1}).bindTooltip(`${esc(tx(t.name))}: ${fmt(t.evacuated)} / ${fmt(t.people)}`).addTo(overlay)});
   if(p.plume_to!=null){const R=p.radius_km/111*1.6,a=p.plume_to*Math.PI/180;
    LL.polyline([[p.lat,p.lon],[p.lat+R*Math.cos(a),p.lon+R*Math.sin(a)/Math.cos(p.lat*Math.PI/180)]],{color:C.lab,weight:4,opacity:.55,dashArray:'2 8'}).bindTooltip(T('plume')).addTo(overlay)}});
@@ -461,6 +490,26 @@ function render(){
  $('feeds').innerHTML='<table>'+Object.entries(S.sources).map(([k,v])=>`<tr><td><span class="rowh">${glyph(v.ok?0:3,0,14)} ${k}</span></td><td class="sec">${esc(v.detail)}</td><td class="r">${v.count}</td></tr>`).join('')+
   `<tr><td><span class="rowh">${glyph(S.llm.available?0:1,0,14)} ollama</span></td><td class="sec">${esc(S.llm.model)}: ${esc(S.llm.detail)}</td><td class="r">${S.llm.calls}</td></tr></table>`;
  $('bus').innerHTML=busLog.slice(-80).reverse().map(m=>`<div>${tm(m.ts)} <b>${m.sender}</b> ${esc(tx(m.note))}</div>`).join('');
+ trLayer.clearLayers();
+ TR.incidents.forEach(i=>{const lv=trLv(i),col=C['l'+lv];
+  if(i.line&&i.line.length>1)LL.polyline(i.line,{color:col,weight:lv===3?5:4,opacity:.85,dashArray:lv===3?'1 7':null,lineCap:'round'}).addTo(trLayer);
+  LL.marker([i.lat,i.lon],{icon:LL.divIcon({className:'mk',html:trIcon(lv,lv===3?18:14),iconSize:lv===3?[18,18]:[14,14]}),zIndexOffset:lv*500,keyboard:false})
+   .bindTooltip(`<b>${esc(tx(i.label))}</b>${(i.roads||[]).length?' · '+esc(i.roads.join(', ')):''}<br><span class="sec">${esc([i.from,i.to].filter(Boolean).join(' → '))} · ${esc(i.source)}${i.sim?' · SIM':''}</span>`).addTo(trLayer)});
+ {const u=TR.usage,L=u.limits,by=TR.summary.by_type||{},src=k=>{const v=S.sources[k];return v?`<div class="rowh" style="padding:3px 0">${glyph(v.off?1:v.ok?0:3,v.off,14)}<span class="t">${k.replace('traffic_','')}</span><span class="cap">${esc(v.detail)}${v.count?' · '+v.count:''}</span></div>`:''};
+  const bar=(x,lim)=>{const sh=x/lim,c=sh>=1?'var(--l3)':sh>=L.budget_stop?'var(--l2)':'var(--accent-fill)';return `<div class="meter"><i style="width:${Math.min(100,sh*100).toFixed(1)}%;background:${c}"></i></div>`};
+  $('trsum').innerHTML=(!TR.tomtom&&!TR.sim?`<div class="note" style="margin-top:0">${ic('warn')}<span>${T('trNoKey')}</span></div>`:'')+
+   `<div class="rowh"><span class="t"><b class="num">${TR.incidents.length}</b> ${T('trInc').toLowerCase()} · <b class="num">${by.road_closed||0}</b> ${tx(UI.trState.closed)}</span><span class="cap">${T('trUpd')} ${tm(TR.ts)}</span></div>
+   <div class="cap" style="margin:2px 0 6px">${Object.entries(by).sort((a,b)=>b[1]-a[1]).map(([k,n])=>esc(tx(META.traffic_icons[k]||META.traffic_icons.unknown))+' '+n).join(' · ')||'–'}</div>
+   ${src('traffic_incidents')}${src('traffic_flow')}${src('traffic_nap')}
+   <div class="rowh" style="margin-top:6px"><span class="t">${T('trQuota')}: ${fmt(u.requests)} / ${fmt(L.daily_limit)} ${T('req')}</span><span class="cap">${fmt(u.tiles)} / ${fmt(L.tile_daily_limit)} ${T('tiles')}</span></div>${bar(u.requests,L.daily_limit)}${TR.sim?' <span class="tag ex">SIM</span>':''}`;
+  const rp=S.plans.filter(p=>['proposed','active','paused'].includes(p.status)&&p.mode==='evacuate');
+  $('trroutes').innerHTML=rp.length?rp.map(p=>{const x=p.traffic||{};return `<div class="cell"><div class="rowh"><h3 class="t">${p.id} · ${esc(tx(META.labels.hazards[p.hazard]))}</h3>${p.exercise?'<span class="tag ex">EX</span>':''}<span class="cap num">${x.checked||0}/${x.routes||0} ${T('trChecked')} · ${tm(x.ts)}</span></div>
+   <div class="cap" style="margin-top:2px">${['closed','jam','slow','free'].map(k=>`<span style="color:${trColor(k)}">●</span> ${tx(UI.trState[k])} ${x[k]||0}`).join(' &nbsp; ')}</div></div>`+
+   p.tasks.filter(t=>t.evacuated<t.people).flatMap(t=>t.dests.map(d=>({t,d}))).sort((a,b)=>({closed:0,jam:1,slow:2,free:3}[(a.d.traffic||{}).state]??4)-({closed:0,jam:1,slow:2,free:3}[(b.d.traffic||{}).state]??4)).slice(0,25)
+   .map(({t,d})=>`<div class="cell"><div class="rowh"><span class="t">${esc(tx(t.name))} → ${esc(tx(d.name))}</span>${trPill(d.traffic)}</div>
+    <div class="cap num" style="margin-top:2px">${d.km} ${T('km')} · ${T('plan').toLowerCase()} ~${d.eta_min} min${d.eta_live_min!=null?` · <b style="color:var(--label)">~${d.eta_live_min} min</b> ${T('trLive')}`:''}${d.traffic&&d.traffic.samples?` · ${d.traffic.samples.map(x=>x[0]+'/'+x[1]).join(', ')} km/h`:''}
+    ${(d.incidents||[]).length?'<br>'+d.incidents.map(i=>`${trIcon(i.code==='road_closed'?3:2,11)} ${esc(tx(i.label))}${i.sim?' (SIM)':''}`).join(' · '):''}</div></div>`).join('')}).join('')+`<div class="cell cap">${T('trRouteNote')}</div>`:`<div class="empty">${T('trNoRoutes')}</div>`;
+  $('trinc').innerHTML=TR.incidents.length?TR.incidents.slice(0,60).map(trRow).join(''):`<div class="empty">${T('none')}</div>`}
  $('scen-active').style.display=S.scenarios.length?'block':'none';$('b-clear').style.display=S.scenarios.length?'inline-block':'none';
  $('scen-active').innerHTML=S.scenarios.map(x=>`<div class="cell"><div class="rowh"><span class="t">${esc(tx(x.name))}</span><span class="tag ex">${tx(UI.stage[x.stage])}</span><button class="btn icon" aria-label="${T('remove')}" title="${T('remove')}" onclick="api('DELETE','/api/scenario?id=${x.id}')">${ic('x')}</button></div></div>`).join('');
 }
@@ -492,6 +541,7 @@ function planCard(p){
   <div class="cap">${p.id} · ${T('radius')} ${p.radius_km} ${T('km')}${p.plume_to!=null?' · '+T('plume')+' '+Math.round(p.plume_to)+'°':''}</div>`;
  if(p.shortfall)h+=warn(`${T('shortfall')}: ${fmt(p.shortfall)}`);
  if(p.blocked&&live)h+=warn(`${T('blocked')}: ${p.blocked}`)+`<div class="actions">${B('replan','replan')}</div>`;
+ {const x=p.traffic;if(live&&x&&(x.closed||x.jam))h+=warn(`${T('trRoutes')}: ${x.closed} ${tx(UI.trState.closed)}, ${x.jam} ${tx(UI.trState.jam)}${x.sim?' (SIM)':''}`)}
  if(p.suggest_radius&&live)h+=warn(`${T('suggest')}: ${p.suggest_radius} ${T('km')}`);
  h+=`<div class="actions">${btn}<button class="btn" onclick="brief('${p.id}')">${T('brief')}</button></div>`;
  if(live)h+=`<div class="actions"><label for="r-${p.id}" class="sec">${T('expand')}</label><input id="r-${p.id}" type="number" class="num" style="width:70px" value="${p.suggest_radius||Math.round(p.radius_km*1.5)}"><span class="sec">${T('km')}</span><button class="btn" onclick="api('POST','/api/evac/${p.id}/expand',{radius_km:+$('r-${p.id}').value})">${T('expandB')}</button></div>`;
@@ -499,7 +549,7 @@ function planCard(p){
  if(ai['p'+p.id+lang])h+=`<div class="cell txt">${esc(ai['p'+p.id+lang])}</div>`;
  if(p.tasks.length)h+=`<div class="cell"><table><tr><th>${T('wave')}</th><th>${T('settlement')}</th><th class="r">${T('evacd')}</th><th>${T('to')}</th></tr>`+p.tasks.map(t=>`<tr><td class="num">${t.wave}</td><td>${esc(tx(t.name))}<div class="cap">${t.km_from_center} ${T('km')}${t.priority?' · '+fmt(t.priority)+' '+T('prio'):''}</div></td>
   <td class="r">${fmt(t.evacuated)} / ${fmt(t.people)}${!p.exercise&&['active','paused'].includes(p.status)?`<br><input type="number" aria-label="${T('evacd')}: ${esc(tx(t.name))}" style="width:80px;margin-top:3px" value="${Math.round(t.evacuated)}" onchange="api('POST','/api/evac/${p.id}/progress',{town_id:'${t.town_id}',evacuated:+this.value})">`:''}</td>
-  <td>${t.dests.map(d=>`${esc(tx(d.name))} <span class="num">${fmt(d.people)}</span><div class="cap">${d.km} ${T('km')} ${tx(d.dir)} · ~${d.eta_min} min</div>`).join('')||'–'}${t.unassigned?`<div class="cap" style="color:var(--destructive)">+${fmt(t.unassigned)} ${T('shortfall').toLowerCase()}</div>`:''}</td></tr>`).join('')+'</table></div>';
+  <td>${t.dests.map(d=>`${esc(tx(d.name))} <span class="num">${fmt(d.people)}</span><div class="cap">${d.km} ${T('km')} ${tx(d.dir)} · ~${d.eta_min} min${d.traffic?` · <span style="color:${trColor(d.traffic.state)}">${tx(UI.trState[d.traffic.state])}</span>${d.eta_live_min!=null&&d.eta_live_min!==d.eta_min?' ~'+d.eta_live_min+' min':''}`:''}</div>`).join('')||'–'}${t.unassigned?`<div class="cap" style="color:var(--destructive)">+${fmt(t.unassigned)} ${T('shortfall').toLowerCase()}</div>`:''}</td></tr>`).join('')+'</table></div>';
  {const vs=S.vehicles.filter(v=>v.plan_id===p.id);if(vs.length||['active','paused'].includes(p.status)){
   const real=vs.filter(v=>!v.sim),moving=vs.filter(v=>v.state==='enroute'&&!v.silent).length,sil=vs.filter(v=>v.silent).length,del=real.reduce((a,v)=>a+(v.delivered||0),0);
   h+=`<div class="cell"><div class="rowh"><h3 class="t">${T('veh')}</h3><span class="cap num">${vs.length} · ${moving} ${T('enrouteN')}${sil?` · ${sil} ${T('silent')}`:''}${del?` · ${fmt(del)} ${T('tracked')}`:''}</span></div></div>`+
@@ -582,6 +632,7 @@ async function showSite(id,fly){
  x+=`<h2>${T('nearby')}</h2><div class="group">${d.ground.map(g=>gRow(g,0)).join('')||`<div class="empty">${T('none')}</div>`}
   <div class="cell"><div class="actions" style="margin:0"><select id="g-type" aria-label="${T('ground')}">${Object.entries(META.ground_types).map(([k,t])=>`<option value="${k}">${esc(tx(t))} (${esc(t.unit)})</option>`).join('')}</select>
   <input id="g-val" type="number" step="any" placeholder="${T('value')}" aria-label="${T('value')}" style="width:84px"><button class="btn" onclick="addReading('${id}')">${T('addReading')}</button></div></div></div>`;
+ x+=`<h2>${T('trNear')}</h2><div class="group">${(d.traffic||[]).map(trRow).join('')||`<div class="empty">${T('none')}</div>`}</div>`;
  x+=`<h2>${T('simulate')}</h2><div class="group"><div class="cell"><div class="actions" style="margin:0"><select id="d-hz" aria-label="${T('hazards')}">${META.hazards.map(k=>`<option value="${k}">${esc(tx(META.labels.hazards[k]))}</option>`).join('')}</select>
   <select id="d-st" aria-label="${T('ex')}">${META.stages.map(k=>`<option value="${k}">${tx(UI.stage[k])}</option>`).join('')}</select></div>
   <div class="actions"><button class="btn" onclick="whatif('${id}')">${T('whatif')}</button><button class="btn" onclick="api('POST','/api/scenario',{key:'custom',site_id:'${id}',hazard:$('d-hz').value,stage:$('d-st').value,radius_km:12})">${T('inject')}</button></div>

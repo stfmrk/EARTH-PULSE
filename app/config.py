@@ -15,6 +15,9 @@ DEFAULTS = {
     "firms": {"map_key": "", "source": "VIIRS_SNPP_NRT"},
     "imagery": {"max_cloud": 40, "prefetch": True},
     "tracking": {"simulate": True, "stale_min": 10, "osmand_speed_unit": "knots", "token": ""},
+    "traffic": {"tomtom_key": "", "sweep_minutes": 180, "route_minutes": 15, "flow_points": 12, "flow_cache_min": 10,
+                "daily_limit": 2500, "tile_daily_limit": 50000, "budget_stop": 0.9, "event_weight": 0.4, "map_layer": True},
+    "nap": {"url": "", "key": "", "key_header": "", "key_param": ""},
     "thresholds": {"yellow": 25, "orange": 50, "red": 75},
     "ground": {"sensor_community": True, "metar": True, "metar_ids": "LBSF,LBWN,LBBG,LBPD,LBGO"},
     "population": {"elderly_share": 0.24},
@@ -43,6 +46,10 @@ def load() -> dict:
         cfg["cdse"]["client_id"] = env["CDSE_CLIENT_ID"]
     if env.get("FIRMS_MAP_KEY"):
         cfg["firms"]["map_key"] = env["FIRMS_MAP_KEY"]
+    if env.get("TOMTOM_API_KEY"):
+        cfg["traffic"]["tomtom_key"] = env["TOMTOM_API_KEY"]
+    if env.get("NAP_API_KEY"):
+        cfg["nap"]["key"] = env["NAP_API_KEY"]
     if env.get("CDSE_CLIENT_SECRET"):
         cfg["cdse"]["client_secret"] = env["CDSE_CLIENT_SECRET"]
     return cfg

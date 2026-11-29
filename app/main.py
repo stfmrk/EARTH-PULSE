@@ -5,8 +5,7 @@ import time
 from contextlib import asynccontextmanager
 
 from fastapi import Body, FastAPI, HTTPException, Request
-from fastapi.responses import PlainTextResponse
-from fastapi.responses import FileResponse
+from fastapi.responses import FileResponse, PlainTextResponse, Response
 from fastapi.staticfiles import StaticFiles
 
 from .agents.base import Ctx
@@ -14,6 +13,7 @@ from .agents.casualty import CasualtyEstimator
 from .agents.ground import GroundSensing
 from .agents.tracking import KINDS as VEHICLE_KINDS
 from .agents.tracking import EvacuationTracking
+from .agents.traffic import TrafficMonitor
 from .agents.continuity import ContinuityPlanner
 from .agents.coordinator import SCENARIOS, STAGES, Coordinator
 from .agents.evacuation import EvacuationController
@@ -31,12 +31,14 @@ from .geo import dist_km
 from .ground import TYPES, active
 from .model import HAZARDS, LABELS, SAT_SOURCES, SOURCE_LABEL
 from .sources import Sources
+from .traffic import ICONS as TRAFFIC_ICONS
+from .traffic import MAGNITUDE as TRAFFIC_MAGNITUDE
 from .store import State
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s %(message)s")
 logging.getLogger("httpx").setLevel(logging.WARNING)
 AGENTS = (Observer, HazardAnalyst, RiskAssessor, EarlyWarning, EvacuationController, ContinuityPlanner, Coordinator,
-          GroundSensing, CasualtyEstimator, EvacuationTracking)
+          GroundSensing, CasualtyEstimator, EvacuationTracking, TrafficMonitor)
 ctx: Ctx = None  # type: ignore
 
 
@@ -50,6 +52,7 @@ async def lifespan(app: FastAPI):
     ctx.agents = {a.name: a(ctx) for a in AGENTS}
     tasks = [asyncio.create_task(a.run()) for a in ctx.agents.values()]
     tasks += [asyncio.create_task(ctx.agents["coordinator"].scheduler()), asyncio.create_task(ctx.agents["evacuation"].ticker()), asyncio.create_task(ctx.agents["casualty"].ticker()), asyncio.create_task(ctx.agents["tracking"].ticker()),
+              asyncio.create_task(ctx.agents["traffic"].ticker()),
               asyncio.create_task(ctx.llm.check(force=True))]
     yield
     for t in tasks:
@@ -83,6 +86,9 @@ def meta():
             "sites": list(ctx.state.sites.values()), "thresholds": ctx.cfg["thresholds"],
             "vehicle_kinds": VEHICLE_KINDS,
             "imagery": {k: {"label": v["label"], "read": v["read"], "mission": v["mission"]} for k, v in IMG_PRODUCTS.items()},
+            "traffic_icons": {v[0]: {"bg": v[1], "en": v[2], "hazard": v[3]} for v in TRAFFIC_ICONS.values()},
+            "traffic_magnitude": TRAFFIC_MAGNITUDE,
+            "traffic_layer": bool(ctx.cfg["traffic"]["tomtom_key"]) and ctx.cfg["traffic"]["map_layer"],
             "ground_types": TYPES, "casualty_methods": METHOD, "sat_sources": sorted(SAT_SOURCES), "source_labels": SOURCE_LABEL,
             "wms": {"instance": ctx.cfg["cdse"]["wms_instance"],
                     "layers": [x.strip() for x in str(ctx.cfg["cdse"]["wms_layers"]).split(",") if x.strip()]}}
@@ -111,9 +117,18 @@ async def state(after: int = 0):
                       "scenes": sorted(({"site_id": sid, **sc} for sid, x in st.sat.items() for sc in x.get("scenes", [])),
                                        key=lambda x: x.get("start") or "", reverse=True)[:25],
                       "cdse": ctx.sources.has_cdse() or ctx.sources.sim, "firms": bool(ctx.cfg["firms"]["map_key"]) or ctx.sources.sim},
+        "traffic": _traffic_state(),
         "ground": sorted(active(st.ground), key=lambda r: (-r["index"], -r["ts"]))[:300],
         "bus": [m for m in ctx.bus.log if m["seq"] > after][-120:], "quakes": st.obs.get("quakes", [])[:50],
     }
+
+
+def _traffic_state():
+    tr, st = ctx.agents["traffic"], ctx.state
+    return {"incidents": [{k: v for k, v in i.items() if k != "pts"} for i in st.traffic["incidents"][:400]],
+            "ts": st.traffic["ts"], "routes_ts": st.traffic["routes_ts"], "summary": tr.summary(),
+            "usage": dict(tr.usage(), limits={k: ctx.cfg["traffic"][k] for k in ("daily_limit", "tile_daily_limit", "budget_stop")}),
+            "tomtom": tr.has_key(), "nap": bool(ctx.cfg["nap"]["url"]), "sim": ctx.sources.sim}
 
 
 @app.get("/api/site/{sid}")
@@ -124,7 +139,9 @@ def site(sid: str):
                          if dist_km(s["lat"], s["lon"], f["lat"], f["lon"]) <= 25],
             "river": st.obs["rivers"].get(sid), "alert": st.alerts.get(sid), "history": st.history(sid),
             "ground": [dict(r, km=round(dist_km(s["lat"], s["lon"], r["lat"], r["lon"]), 1)) for r in active(st.ground)
-                       if dist_km(s["lat"], s["lon"], r["lat"], r["lon"]) <= 30][:20]}
+                       if dist_km(s["lat"], s["lon"], r["lat"], r["lon"]) <= 30][:20],
+            "traffic": [{k: v for k, v in i.items() if k not in ("pts", "line")} for i in
+                        sorted(ctx.agents["traffic"].near(st.traffic["incidents"], s["lat"], s["lon"], 20), key=lambda i: i["km"])][:10]}
 
 
 @app.post("/api/cycle")
@@ -233,8 +250,8 @@ async def ground_push(body=Body(...)):
             float(r["lat"]), float(r["lon"]), float(r["value"])
         except (KeyError, TypeError, ValueError):
             raise HTTPException(400, "lat, lon and value must be numbers")
-        if r["type"] == "citizen_report" and r.get("hazard") not in HAZARDS:
-            raise HTTPException(400, "citizen_report needs a valid hazard")
+        if r["type"] in ("citizen_report", "traffic_event") and r.get("hazard") not in HAZARDS:
+            raise HTTPException(400, f"{r['type']} needs a valid hazard")
     await ctx.bus.publish("ground.push", "operator", {"readings": rows}, {"bg": f"Наземни показания: {len(rows)}", "en": f"Ground readings: {len(rows)}"})
     return {"ok": True, "n": len(rows)}
 
@@ -292,6 +309,24 @@ def imagery_file(name: str):
     if not path:
         raise HTTPException(404, "no such image")
     return FileResponse(path, media_type="image/png", headers={"Cache-Control": "max-age=3600"})
+
+
+# ---- road traffic ------------------------------------------------------------------------------
+@app.post("/api/traffic/refresh")
+async def traffic_refresh():
+    """Operator: fetch incidents and evacuation-route speeds now (runs until the daily free tier is used up)."""
+    await ctx.bus.publish("traffic.refresh", "operator", {}, {"bg": "Оператор: обнови пътната обстановка", "en": "Operator: refresh road traffic"})
+    return {"ok": True}
+
+
+@app.get("/api/traffic/tile/{kind}/{z}/{x}/{y}.png")
+async def traffic_tile(kind: str, z: int, x: int, y: int):
+    if kind not in ("flow", "incidents") or not (0 <= z <= 22) or not (0 <= x < 2 ** z) or not (0 <= y < 2 ** z):
+        raise HTTPException(400, "bad tile")
+    png = await ctx.agents["traffic"].tile(kind, z, x, y)
+    if png is None:
+        raise HTTPException(404, "no traffic tile (no TomTom key, budget used or upstream error)")
+    return Response(png, media_type="image/png", headers={"Cache-Control": "max-age=300"})
 
 
 # ---- GNSS tracking of evacuation vehicles ----------------------------------------------------

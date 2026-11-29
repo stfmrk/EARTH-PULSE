@@ -1,7 +1,7 @@
 import time
 
 from ..geo import dist_km
-from ..ground import TYPES, active, hazard_of, index
+from ..ground import HAZARD_FROM_READING, TYPES, active, hazard_of, index
 from .base import Agent
 
 
@@ -24,7 +24,7 @@ class GroundSensing(Agent):
                "ts": float(r.get("ts") or time.time()), "source": r.get("source", "manual"), "station": r.get("station", ""),
                "weight": float(r.get("weight", 0.5 if r["type"] == "citizen_report" else 1.0)), "note": str(r.get("note", ""))[:200],
                "sim": bool(r.get("sim", False)), "n": int(r.get("n", 1))}
-        if r["type"] == "citizen_report":
+        if r["type"] in HAZARD_FROM_READING:
             rec["hazard"] = r.get("hazard")
         rec["index"] = round(index(rec), 3)
         self.state.ground[rid] = rec

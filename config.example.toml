@@ -1,5 +1,6 @@
 # Copy to config.toml (git-ignored) and put your keys there. run.sh does the copy on first start.
-# KRIZA configuration. Env overrides: KRIZA_MODE, OLLAMA_URL, OLLAMA_MODEL, CDSE_CLIENT_ID, CDSE_CLIENT_SECRET
+# KRIZA configuration. Env overrides: KRIZA_MODE, OLLAMA_URL, OLLAMA_MODEL, CDSE_CLIENT_ID, CDSE_CLIENT_SECRET,
+# FIRMS_MAP_KEY, TOMTOM_API_KEY, NAP_API_KEY
 [general]
 mode = "live"            # live = real Copernicus/EMSC feeds | sim = synthetic offline feeds
 cycle_minutes = 30       # monitoring cycle; Open-Meteo free tier is ~10k calls/day
@@ -35,6 +36,24 @@ simulate = true          # exercises: simulated buses drive the planned routes (
 stale_min = 10           # a vehicle with no fix for this long is shown as silent
 osmand_speed_unit = "knots"   # speed unit sent by Traccar Client / OsmAnd: knots | kmh | ms
 token = ""               # set a shared secret before exposing KRIZA to a network; devices then add ?token=...
+
+[traffic]                # road traffic - free TomTom key at developer.tomtom.com (2 500 requests + 50 000 map tiles per day)
+tomtom_key = ""          # enables: incidents across Bulgaria, live speed on evacuation routes, traffic layer on the map
+sweep_minutes = 180      # country-wide incident sweep (~35 tiles of <=10 000 km2 = ~35 requests)
+route_minutes = 15       # live flow on the routes of real (non-exercise) evacuation plans
+flow_points = 12         # flow requests per route refresh (2 points per route: town exit + main road; cached 10 min)
+flow_cache_min = 10
+daily_limit = 2500       # TomTom free tier, non-tile requests per day
+tile_daily_limit = 50000 # TomTom free tier, map tiles per day (served through KRIZA's proxy, cached 5 min)
+budget_stop = 0.9        # routine sweeps pause at this share of daily_limit; the operator's Refresh still runs
+event_weight = 0.4       # flooded / iced / wind-blocked road -> weight of that evidence in the hazard model
+map_layer = true
+
+[nap]                    # optional: Bulgarian National Access Point sipbg.gov.bg (DATEX II) - endpoint + key after registration
+url = ""                 # DATEX II situation publication URL from the NAP portal
+key = ""
+key_header = ""          # header name for the key, if the NAP uses a header (e.g. "X-API-Key")
+key_param = ""           # or query parameter name
 
 [firms]                  # NASA FIRMS active-fire hotspots (VIIRS/MODIS) - free key at firms.modaps.eosdis.nasa.gov/api/map_key
 map_key = ""

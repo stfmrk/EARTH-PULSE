@@ -75,6 +75,7 @@ class Coordinator(Agent):
                                       "satellite": SOURCE_LABEL[d["src"]], "metric": d["metric"], "before": d["from"], "after": d["to"],
                                       "observed": d["date"]} for d in st.sat_detections[:10]],
             "fire_hotspots_48h": len(st.obs.get("hotspots", [])),
+            "road_traffic": self.ctx.agents["traffic"].summary(lang) if "traffic" in self.ctx.agents else {},
             "feeds": {k: ("ok" if v["ok"] else "FAILED") + (" (simulated)" if v.get("sim") else "") for k, v in st.sources.items()},
         }
 
@@ -114,6 +115,14 @@ class Coordinator(Agent):
             n = len({d["site_id"] for d in st.sat_detections})
             bg.append(f"Сателитни наблюдения потвърждават опасност при {n} обекта. " + "; ".join(parts["bg"]) + ".")
             en.append(f"Satellite observations confirm a hazard at {n} sites. " + "; ".join(parts["en"]) + ".")
+        tr = p["en"].get("road_traffic") or {}
+        for pid, x in (tr.get("evacuation_routes") or {}).items():
+            if x and (x["jam"] or x["closed"]):
+                bg.append(f"Маршрути на {pid}: {x['closed']} затворени, {x['jam']} в задръстване, {x['slow']} бавни от {x['checked']} проверени" + (" (симулация)." if x["sim"] else "."))
+                en.append(f"Routes of {pid}: {x['closed']} closed, {x['jam']} jammed, {x['slow']} slow of {x['checked']} checked" + (" (simulated)." if x["sim"] else "."))
+        if tr.get("closures"):
+            bg.append(f"Затворени пътища в страната: {tr['closures']}.")
+            en.append(f"Road closures nationwide: {tr['closures']}.")
         for cid, c in st.casualties.items():
             sc = c["scenarios"]
             if "fatal" in sc["current"]:

@@ -21,11 +21,13 @@ TYPES = {
     "fire_detect":      {"hazard": "fire", "lo": 0, "hi": 1, "km": 5, "ttl": 2, "unit": "0/1", "bg": "Детектор за пожар/дим", "en": "Fire/smoke detector"},
     "flood_detect":     {"hazard": "flood", "lo": 0, "hi": 1, "km": 5, "ttl": 3, "unit": "0/1", "bg": "Детектор за наводнение", "en": "Flood detector"},
     "citizen_report":   {"hazard": None, "lo": 0, "hi": 1, "km": 5, "ttl": 3, "unit": "0-1", "bg": "Сигнал от граждани", "en": "Citizen report"},
+    "traffic_event":    {"hazard": None, "lo": 0, "hi": 1, "km": 5, "ttl": 6, "unit": "0/1", "bg": "Пътно събитие (наводнен/заледен път, вятър)", "en": "Road event (flooding/ice/wind)"},
     "road_closed":      {"hazard": None, "lo": 0, "hi": 1, "km": 3, "ttl": 24, "unit": "0/1", "bg": "Затворен път", "en": "Road closed"},
     "power_outage":     {"hazard": None, "lo": 0, "hi": 1, "km": 10, "ttl": 12, "unit": "customers", "bg": "Прекъснато електрозахранване", "en": "Power outage"},
     "shelter_capacity": {"hazard": None, "lo": 0, "hi": 1, "km": 5, "ttl": 720, "unit": "places", "bg": "Капацитет за настаняване", "en": "Shelter capacity"},
 }
 CITIZEN_WEIGHT = 0.5      # unverified reports count half until an institution's sensor confirms
+HAZARD_FROM_READING = ("citizen_report", "traffic_event")   # these readings carry their own hazard
 
 
 def index(r: dict) -> float:
@@ -38,7 +40,7 @@ def index(r: dict) -> float:
 
 
 def hazard_of(r: dict):
-    return r.get("hazard") if r["type"] == "citizen_report" else TYPES[r["type"]]["hazard"]
+    return r.get("hazard") if r["type"] in HAZARD_FROM_READING else TYPES[r["type"]]["hazard"]
 
 
 def active(readings: dict, now=None) -> list:

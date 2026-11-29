@@ -6,7 +6,7 @@ from pathlib import Path
 
 from .config import ROOT
 
-PERSISTED = ("alerts", "crises", "plans", "scenarios", "counters", "ground", "vehicles", "usage")
+PERSISTED = ("alerts", "crises", "plans", "scenarios", "counters", "ground", "vehicles", "usage", "tusage")
 
 
 class State:
@@ -28,6 +28,8 @@ class State:
         self.casualties: dict = {}   # crisis id -> casualty estimate
         self.vehicles: dict = {}     # vehicle id -> live GNSS position and trip state
         self.usage: dict = {}        # Copernicus Sentinel Hub requests / processing units this month
+        self.traffic: dict = {"incidents": [], "ts": 0, "routes_ts": 0}   # road incidents (live + exercise)
+        self.tusage: dict = {}       # TomTom requests today (free tier is per day)
         self.sources: dict = {}
         self.sitrep: dict = {"bg": "", "en": "", "ts": 0, "ai": {}}
         self.counters: dict = {"alert": 0, "crisis": 0, "plan": 0, "scenario": 0}
